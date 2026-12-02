@@ -1,122 +1,96 @@
-"use client"
-
-import { createBrowserClient } from "@supabase/ssr"
-import useSWR from "swr"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Link from "next/link"
-import { Users, BarChart3, FileText } from "lucide-react"
+import { redirect } from "next/navigation"
+import { Download, FileText, Users } from "lucide-react"
+import { createClient } from "@/lib/supabase/server"
+import { createServiceRoleClient } from "@/lib/supabase/service"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
-const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+export const dynamic = "force-dynamic"
 
-export default function AdminDashboard() {
-  const { data: stats } = useSWR("/api/admin/stats", async (url) => {
-    const [orgsRes, membersRes, assessmentsRes] = await Promise.all([
-      supabase.from("organizations").select("count", { count: "exact" }),
-      supabase.from("organization_members").select("count", { count: "exact" }),
-      supabase.from("assessment_results").select("count", { count: "exact" }),
-    ])
+/**
+ * Organisation admin home: the organisations this person administers and what
+ * they can do with each. It shows membership only. Screening answers and
+ * results belong to each member's own account and are never shown here; the
+ * earlier analytics and reports pages claimed to, but queried columns that
+ * don't exist and are removed until that sharing is designed (with consent).
+ */
+export default async function AdminDashboard() {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect("/auth/login")
 
-    return {
-      organizations: orgsRes.count || 0,
-      members: membersRes.count || 0,
-      assessments: assessmentsRes.count || 0,
-    }
-  })
+  // The layout has already checked there is an admin membership; scope everything to those organisations.
+  const { data: memberships } = await supabase
+    .from("organization_members")
+    .select("organization_id")
+    .eq("user_id", user.id)
+    .eq("role", "admin")
+  const orgIds = (memberships ?? []).map((m) => m.organization_id)
+
+  // Service role after the check above: an admin who isn't the organisation's first admin can't read it under RLS.
+  const service = createServiceRoleClient()
+  const [{ data: orgs }, { data: members }] = orgIds.length
+    ? await Promise.all([
+        service.from("organizations").select("id, name, admin_user_id, max_profiles, closing_at").in("id", orgIds).order("name"),
+        service.from("organization_members").select("organization_id").in("organization_id", orgIds),
+      ])
+    : [{ data: [] }, { data: [] }]
+  const memberCount = (id: string) => (members ?? []).filter((m) => m.organization_id === id).length
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">System overview and management</p>
+        <h1 className="text-3xl font-bold">Your organisations</h1>
+        <p className="text-muted-foreground">
+          Manage who belongs to your organisation. Screening answers and results stay in each member&apos;s own
+          account; you can&apos;t see them here.
+        </p>
       </div>
 
-      {/* Key Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center justify-between text-base">
-              Organizations
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{stats?.organizations || 0}</p>
-            <p className="text-xs text-muted-foreground">Active institutions</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center justify-between text-base">
-              Members
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{stats?.members || 0}</p>
-            <p className="text-xs text-muted-foreground">Total participants</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center justify-between text-base">
-              Assessments
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{stats?.assessments || 0}</p>
-            <p className="text-xs text-muted-foreground">Completed assessments</p>
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 md:grid-cols-2">
+        {(orgs ?? []).map((org) => (
+          <Card key={org.id}>
+            <CardHeader>
+              <CardTitle>
+                <h2>{org.name}</h2>
+              </CardTitle>
+              <CardDescription>
+                {memberCount(org.id)} {memberCount(org.id) === 1 ? "member" : "members"}
+                {org.closing_at && ` · closes on ${new Date(org.closing_at).toLocaleDateString("en-GB")}`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2">
+              <Button asChild size="sm">
+                <Link href={`/admin/organizations/${org.id}/members`}>
+                  <Users className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Members
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/admin/enrollment">
+                  <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Add many members
+                </Link>
+              </Button>
+              {org.admin_user_id === user.id && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={`/api/organizations/${org.id}/export`} download>
+                    <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Download organisation data
+                  </a>
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      {/* Quick Actions */}
-      <div>
-        <h2 className="mb-4 text-lg font-semibold">Quick Actions</h2>
-        <div className="grid gap-4 md:grid-cols-4">
-          <Link href="/admin/organizations">
-            <Card className="cursor-pointer hover:bg-muted/50">
-              <CardContent className="pt-6">
-                <Users className="mb-4 h-8 w-8 text-primary" />
-                <h3 className="font-semibold">Organizations</h3>
-                <p className="text-sm text-muted-foreground">Manage institutions</p>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link href="/admin/enrollment">
-            <Card className="cursor-pointer hover:bg-muted/50">
-              <CardContent className="pt-6">
-                <FileText className="mb-4 h-8 w-8 text-primary" />
-                <h3 className="font-semibold">Bulk Enrollment</h3>
-                <p className="text-sm text-muted-foreground">Import participants</p>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link href="/admin/reports">
-            <Card className="cursor-pointer hover:bg-muted/50">
-              <CardContent className="pt-6">
-                <BarChart3 className="mb-4 h-8 w-8 text-primary" />
-                <h3 className="font-semibold">Reports</h3>
-                <p className="text-sm text-muted-foreground">View analytics</p>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link href="/admin/analytics">
-            <Card className="cursor-pointer hover:bg-muted/50">
-              <CardContent className="pt-6">
-                <BarChart3 className="mb-4 h-8 w-8 text-primary" />
-                <h3 className="font-semibold">Analytics</h3>
-                <p className="text-sm text-muted-foreground">Deep insights</p>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        To hand over or close an organisation, go to your <Link href="/account" className="underline">account page</Link>.
+      </p>
     </div>
   )
 }
