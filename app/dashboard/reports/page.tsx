@@ -143,12 +143,20 @@ export default async function ReportsPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold">All Reports</h2>
-            <Link href="/assessment/start">
-              <Button>
-                <BarChart3 className="h-4 w-4 mr-2" />
-                New Assessment
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <Link href="/dashboard/progress">
+                  <TrendingUp className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Progress over time
+                </Link>
               </Button>
-            </Link>
+              <Link href="/assessment/start">
+                <Button>
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  New Assessment
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {assessments && assessments.length > 0 ? (
