@@ -75,7 +75,7 @@ jobs:
       - name: Build and start the app
         run: |
           pnpm build
-          pnpm start -p 3000 &
+          pnpm start -p 3000 > "$RUNNER_TEMP/app.log" 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 2; done
 
       - name: End-to-end tests
@@ -87,6 +87,10 @@ jobs:
 
       - name: Key rotation over the data the tests saved
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -v old="$ASSESSMENT_ENCRYPTION_KEY" -f tests/sql/rotate_key_live_check.sql
+
+      - name: Show the app's log when something failed
+        if: failure()
+        run: tail -100 "$RUNNER_TEMP/app.log" || true
 
       - name: Keep traces of failed tests
         if: failure()

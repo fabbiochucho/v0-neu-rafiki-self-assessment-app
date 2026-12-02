@@ -20,6 +20,8 @@ export async function signUp(page: Page, email: string, password = TEST_PASSWORD
   await page.getByLabel("Confirm Password").fill(password)
   await page.getByLabel(/agree to the/).check()
   await page.getByRole("button", { name: /Sign Up/ }).click()
+  // Wait until the account exists; leaving the page early cancels the request.
+  await page.waitForURL(/sign-up-success/)
 }
 
 export async function logIn(page: Page, email: string, password = TEST_PASSWORD) {
