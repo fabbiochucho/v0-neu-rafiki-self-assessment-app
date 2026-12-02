@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Plus, Edit2, Trash2, Users } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Edit2, Trash2, Users } from "lucide-react"
 
 const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
 
@@ -61,7 +61,8 @@ export default function OrganizationsPage() {
     e.preventDefault()
     setError(null)
     try {
-      if (editingId) {
+      // Organisations are created by NeuRafiki staff only (/staff/users), so this form only edits.
+      {
         // RLS silently skips rows it won't let you change, so check the count.
         const { data, error } = await supabase
           .from("organizations")
@@ -70,31 +71,6 @@ export default function OrganizationsPage() {
           .select("id")
         if (error) throw error
         if (!data || data.length === 0) throw new Error("You don't have permission to edit this organization.")
-      } else {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser()
-        if (!user) throw new Error("Not signed in")
-
-        const { data: created, error } = await supabase
-          .from("organizations")
-          .insert({
-            name: formData.name,
-            domain: formData.domain || null,
-            max_profiles: formData.max_profiles,
-            admin_user_id: user.id,
-          })
-          .select("id")
-          .single()
-        if (error) throw error
-
-        // The admin panel and /api/admin/organizations authorise via
-        // organization_members.role = 'admin', so the creator needs a
-        // membership row too, not just organizations.admin_user_id.
-        const { error: memberError } = await supabase
-          .from("organization_members")
-          .insert({ organization_id: created.id, user_id: user.id, role: "admin" })
-        if (memberError) throw memberError
       }
       mutate()
       setFormData({ name: "", domain: "", max_profiles: 5 })
@@ -137,15 +113,9 @@ export default function OrganizationsPage() {
           <p className="text-muted-foreground">Manage institutional accounts and access</p>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setEditingId(null)}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Organization
-            </Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editingId ? "Edit Organization" : "Create Organization"}</DialogTitle>
+              <DialogTitle>Edit Organization</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -178,7 +148,7 @@ export default function OrganizationsPage() {
                 />
               </div>
               <Button type="submit" className="w-full">
-                {editingId ? "Update Organization" : "Create Organization"}
+                Update Organization
               </Button>
             </form>
           </DialogContent>

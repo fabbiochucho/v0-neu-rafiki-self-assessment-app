@@ -13,6 +13,7 @@ import { maskEmail, maskName, splitName } from "@/lib/staff/pii"
 import { getPlan } from "@/lib/entitlements"
 import {
   addTag,
+  createOrganization,
   forcePasswordReset,
   removeTag,
   restoreUser,
@@ -51,6 +52,7 @@ async function act(formData: FormData) {
     verify: "users.manage",
     delete: "users.manage",
     restore: "users.manage",
+    org_create: "users.manage",
   }
   if (!need[op]) return
   const staff = await staffForAction(need[op])
@@ -64,6 +66,7 @@ async function act(formData: FormData) {
   else if (op === "revoke") r = await revokeSessions(staff, uid)
   else if (op === "verify") r = await verifyEmail(staff, uid)
   else if (op === "restore") r = await restoreUser(staff, uid)
+  else if (op === "org_create") r = await createOrganization(staff, uid, field(formData, "name"))
   else {
     const { data } = await createServiceRoleClient().auth.admin.getUserById(uid)
     const typed = field(formData, "confirm").toLowerCase()
@@ -264,6 +267,16 @@ export default async function UserPage({
                     <Button type="submit" size="sm" variant="destructive">Suspend</Button>
                   </form>
                 )
+              )}
+              {can.has("users.manage") && !status?.deleted_at && (
+                <form action={act} className="flex flex-wrap gap-2 items-end">
+                  <input type="hidden" name="uid" value={id} />
+                  <input type="hidden" name="op" value="org_create" />
+                  <label htmlFor="org-name" className="space-y-1"><span className="block">New organisation run by this person</span>
+                    <Input id="org-name" name="name" required maxLength={120} className="w-64" />
+                  </label>
+                  <Button type="submit" size="sm" variant="outline">Create organisation</Button>
+                </form>
               )}
               {can.has("users.manage") && (
                 status?.deleted_at ? (
