@@ -11,6 +11,7 @@ export const maxDuration = 300
 
 // Daily: permanently deletes accounts staff soft-deleted more than 30 days ago and didn't restore,
 // and questions sent to a clinician that are older than 3 months (verified answers spec 3.3).
+// Also clears free-text feedback under answers after 3 months.
 export async function GET(request: Request) {
   if (!isCronRequest(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   const db = createServiceRoleClient()
@@ -19,6 +20,13 @@ export async function GET(request: Request) {
     .delete({ count: "exact" })
     .lt("created_at", retentionCutoff().toISOString())
   if (qErr) console.error("Purge: kb_questions delete failed", qErr.message)
+  // Free-text feedback under answers is kept 3 months too; the two fixed answers stay (they identify nobody).
+  const { error: fErr } = await db
+    .from("kb_feedback")
+    .update({ next_step_other: null })
+    .lt("created_at", retentionCutoff().toISOString())
+    .not("next_step_other", "is", null)
+  if (fErr) console.error("Purge: kb_feedback clear failed", fErr.message)
   const { data: due, error } = await db
     .from("account_admin_status")
     .select("user_id, deleted_at, deleted_reason, updated_by")

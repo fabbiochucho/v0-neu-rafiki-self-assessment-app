@@ -98,6 +98,11 @@ export default function PrivacyPage() {
                 through Telegram&apos;s servers, so don&apos;t include names or other identifying details. We never send
                 screenings, answers or results to Telegram.
               </p>
+              <p>
+                Under an answer you can tell us whether it was clear and what you plan to do next. This is optional. We
+                save your choices without your account, your question or the answer, so they can&apos;t be linked to you.
+                If you add a comment, we delete it after 3 months.
+              </p>
             </>
           ),
         },

@@ -7,6 +7,8 @@ import type { CompanionMode } from "@/lib/companion/prompts"
 import { LANGUAGES, type Citation, type ReplyKind } from "@/lib/ask/core"
 import { askText, isRtl, labelText } from "@/lib/ask/i18n"
 import { AskClinician } from "@/components/ask/ask-clinician"
+import { AnswerFeedback } from "@/components/ask/answer-feedback"
+import { wantsFeedback } from "@/lib/ask/feedback"
 
 interface Turn {
   role: "user" | "assistant"
@@ -159,6 +161,16 @@ export function Companion({ mode, assessmentId, questionId, onReturn, askOn = fa
                   </span>
                 )}
                 {t.canEscalate && t.question && <AskClinician question={t.question} language={t.language} />}
+                {t.role === "assistant" && wantsFeedback(t.kind) && (
+                  <div className="mt-2 whitespace-normal">
+                    <AnswerFeedback
+                      channel="companion"
+                      kind={t.kind}
+                      language={t.language}
+                      sourceKeys={(t.citations ?? []).map((c) => c.source_key)}
+                    />
+                  </div>
+                )}
               </li>
             ))}
           </ol>
