@@ -18,6 +18,7 @@ import {
   removeTag,
   restoreUser,
   revokeSessions,
+  setOrganizationType,
   softDeleteUser,
   suspendUser,
   unsuspendUser,
@@ -53,6 +54,7 @@ async function act(formData: FormData) {
     delete: "users.manage",
     restore: "users.manage",
     org_create: "users.manage",
+    org_type: "users.manage",
   }
   if (!need[op]) return
   const staff = await staffForAction(need[op])
@@ -66,7 +68,10 @@ async function act(formData: FormData) {
   else if (op === "revoke") r = await revokeSessions(staff, uid)
   else if (op === "verify") r = await verifyEmail(staff, uid)
   else if (op === "restore") r = await restoreUser(staff, uid)
-  else if (op === "org_create") r = await createOrganization(staff, uid, field(formData, "name"), field(formData, "org_type"))
+  else if (op === "org_type") {
+    const orgId = field(formData, "org")
+    r = UUID.test(orgId) ? await setOrganizationType(staff, orgId, field(formData, "org_type")) : { ok: false, message: "Organisation not found." }
+  } else if (op === "org_create") r = await createOrganization(staff, uid, field(formData, "name"), field(formData, "org_type"))
   else {
     const { data } = await createServiceRoleClient().auth.admin.getUserById(uid)
     const typed = field(formData, "confirm").toLowerCase()
@@ -165,11 +170,13 @@ export default async function UserPage({
   const { data: auth } = await db.auth.admin.getUserById(id)
   const user = auth.user
   if (!user) notFound()
-  const [{ data: profile }, { data: status }, { data: tags }, tier] = await Promise.all([
+  const [{ data: profile }, { data: status }, { data: tags }, tier, { data: orgs }] = await Promise.all([
     db.from("profiles").select("full_name, account_type, organization_id").eq("id", id).maybeSingle(),
     db.from("account_admin_status").select("*").eq("user_id", id).maybeSingle(),
     db.from("account_tags").select("tag").eq("user_id", id).order("tag"),
     getPlan(db, id),
+    // Organisations this person runs. select("*") so the page still loads before scripts/039-040 add columns.
+    db.from("organizations").select("*").eq("admin_user_id", id).order("name"),
   ])
   if (reveal) await logAdminAction(staff, "users.reveal_pii", { type: "user", id })
 
@@ -267,6 +274,43 @@ export default async function UserPage({
                     <Button type="submit" size="sm" variant="destructive">Suspend</Button>
                   </form>
                 )
+              )}
+              {(orgs ?? []).length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="font-medium">Organisations this person runs</h3>
+                  <ul className="space-y-3">
+                    {(orgs ?? []).map((o) => (
+                      <li key={o.id} className="space-y-1">
+                        <p>
+                          {o.name} <span className="text-muted-foreground">(ID {o.id})</span>
+                        </p>
+                        <p className="text-muted-foreground">
+                          Group report terms: {o.reports_terms_accepted_at ? `accepted ${String(o.reports_terms_accepted_at).slice(0, 10)}` : "not accepted"}.
+                          Reports also need the org.reports switch for this ID.
+                        </p>
+                        {can.has("users.manage") ? (
+                          <form action={act} className="flex flex-wrap gap-2 items-end">
+                            <input type="hidden" name="uid" value={id} />
+                            <input type="hidden" name="op" value="org_type" />
+                            <input type="hidden" name="org" value={o.id} />
+                            <label htmlFor={`kind-${o.id}`} className="space-y-1"><span className="block">Kind</span>
+                              <select id={`kind-${o.id}`} name="org_type" required defaultValue={o.org_type ?? ""} className={fieldClass}>
+                                <option value="" disabled>Not set</option>
+                                <option value="school">School</option>
+                                <option value="clinic">Clinic</option>
+                                <option value="employer">Employer</option>
+                                <option value="other">Other</option>
+                              </select>
+                            </label>
+                            <Button type="submit" size="sm" variant="outline">Save kind</Button>
+                          </form>
+                        ) : (
+                          <p>Kind: {o.org_type ?? "not set"}</p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
               {can.has("users.manage") && !status?.deleted_at && (
                 <form action={act} className="flex flex-wrap gap-2 items-end">

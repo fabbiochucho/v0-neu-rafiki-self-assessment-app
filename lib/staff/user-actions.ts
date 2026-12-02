@@ -154,6 +154,19 @@ export async function createOrganization(staff: Staff, uid: string, rawName: str
   return { ok: true, message: `Organisation "${name}" created (ID ${org.id}). This person can now manage it at /admin.` }
 }
 
+/** Set what kind of organisation this is. Only schools and clinics can ever have group reports. */
+export async function setOrganizationType(staff: Staff, orgId: string, orgType: string): Promise<ActionResult> {
+  if (!isOrgType(orgType)) return { ok: false, message: "Choose what kind of organisation this is." }
+  const db = createServiceRoleClient()
+  const { data: before } = await db.from("organizations").select("name, org_type").eq("id", orgId).maybeSingle()
+  if (!before) return { ok: false, message: "Organisation not found." }
+  if (before.org_type === orgType) return { ok: true, message: "No change." }
+  const { error } = await db.from("organizations").update({ org_type: orgType }).eq("id", orgId)
+  if (error) return { ok: false, message: error.message }
+  await logAdminAction(staff, "organizations.set_type", { type: "organization", id: orgId, before: { org_type: before.org_type }, after: { org_type: orgType } })
+  return { ok: true, message: `"${before.name}" is now recorded as: ${orgType}.` }
+}
+
 export async function addTag(staff: Staff, uid: string, rawTag: string, batch?: string): Promise<ActionResult> {
   const tag = rawTag.trim().toLowerCase()
   if (!TAG.test(tag)) return { ok: false, message: "Tags are up to 30 lowercase letters, numbers, spaces or dashes." }
