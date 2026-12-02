@@ -60,6 +60,6 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
     await page.getByRole("button", { name: /^(Next|Review answers)$/ }).click()
   }
 
-  await expect(page.getByText("Assessment Results")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Assessment Results" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Screening results" })).toBeVisible()
 })
