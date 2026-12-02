@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email/mailer"
 import { escapeHtml, siteUrl } from "@/lib/newsletter"
 import type { Staff } from "@/lib/staff"
 import { logAdminAction } from "@/lib/staff/audit"
+import { isOrgType } from "@/lib/org-reports"
 
 export type ActionResult = { ok: true; message: string } | { ok: false; message: string }
 
@@ -135,11 +136,13 @@ export async function restoreUser(staff: Staff, uid: string): Promise<ActionResu
  * Create an organisation with this account as its admin. Staff only: people can't create
  * organisations themselves (scripts/036 removes that database rule).
  */
-export async function createOrganization(staff: Staff, uid: string, rawName: string): Promise<ActionResult> {
+export async function createOrganization(staff: Staff, uid: string, rawName: string, orgType: string): Promise<ActionResult> {
   const name = rawName.trim()
   if (!name || name.length > 120) return { ok: false, message: "Give the organisation a name of up to 120 characters." }
+  // The kind decides whether group reports can ever be switched on (schools and clinics only).
+  if (!isOrgType(orgType)) return { ok: false, message: "Choose what kind of organisation this is." }
   const db = createServiceRoleClient()
-  const { data: org, error } = await db.from("organizations").insert({ name, admin_user_id: uid }).select("id").single()
+  const { data: org, error } = await db.from("organizations").insert({ name, admin_user_id: uid, org_type: orgType }).select("id").single()
   if (error) return { ok: false, message: error.message }
   // /admin checks organization_members.role = 'admin', so the admin needs a membership row too.
   const { error: memberError } = await db.from("organization_members").insert({ organization_id: org.id, user_id: uid, role: "admin" })
@@ -147,8 +150,8 @@ export async function createOrganization(staff: Staff, uid: string, rawName: str
     await db.from("organizations").delete().eq("id", org.id)
     return { ok: false, message: memberError.message }
   }
-  await logAdminAction(staff, "organizations.create", { type: "organization", id: org.id, after: { name, admin_user_id: uid } })
-  return { ok: true, message: `Organisation "${name}" created. This person can now manage it at /admin.` }
+  await logAdminAction(staff, "organizations.create", { type: "organization", id: org.id, after: { name, admin_user_id: uid, org_type: orgType } })
+  return { ok: true, message: `Organisation "${name}" created (ID ${org.id}). This person can now manage it at /admin.` }
 }
 
 export async function addTag(staff: Staff, uid: string, rawTag: string, batch?: string): Promise<ActionResult> {

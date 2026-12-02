@@ -16,6 +16,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service"
 import { otherMembers } from "@/lib/organizations"
 import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
 import { NewsletterToggle } from "@/components/account/newsletter-toggle"
+import { OrgShareControl } from "@/components/assessment/org-share-control"
 
 function EntitlementList({ items }: { items: [string, boolean][] }) {
   return (
@@ -62,6 +63,26 @@ export default async function AccountPage() {
     )
   } catch {
     orgs = []
+  }
+  // Screening summaries this person shares with organisations (their own rows only, by RLS).
+  let shares: { assessmentId: string; orgId: string; orgName: string; sharedAt: string }[] = []
+  try {
+    const { data } = await supabase.from("organization_result_shares").select("assessment_id, organization_id, shared_at")
+    const unique = new Map((data ?? []).map((s) => [`${s.assessment_id}|${s.organization_id}`, s]))
+    if (unique.size) {
+      const { data: names } = await createServiceRoleClient()
+        .from("organizations")
+        .select("id, name")
+        .in("id", [...new Set([...unique.values()].map((s) => s.organization_id))])
+      shares = [...unique.values()].map((s) => ({
+        assessmentId: s.assessment_id,
+        orgId: s.organization_id,
+        orgName: names?.find((n) => n.id === s.organization_id)?.name ?? "an organisation",
+        sharedAt: s.shared_at,
+      }))
+    }
+  } catch {
+    shares = []
   }
   // newsletter_subscribers is service-role only (scripts/028); read just this person's row.
   let newsletterOn = false
@@ -172,6 +193,31 @@ export default async function AccountPage() {
             <CardContent className="space-y-4">
               {orgs.map((o) => (
                 <OrganisationControls key={o.id} orgId={o.id} orgName={o.name} closingAt={o.closing_at} members={o.members} />
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {shares.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>What you share with organisations</CardTitle>
+              <CardDescription>
+                Summaries you chose to include in an organisation&apos;s group totals. The organisation can&apos;t see
+                your name or your results. Stopping removes you from its next monthly report.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {shares.map((s) => (
+                <div key={`${s.assessmentId}|${s.orgId}`} className="space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    <Link href={`/assessment/${s.assessmentId}/results`} className="underline">
+                      Screening
+                    </Link>{" "}
+                    shared on {new Date(s.sharedAt).toLocaleDateString("en-GB")}
+                  </p>
+                  <OrgShareControl assessmentId={s.assessmentId} orgId={s.orgId} orgName={s.orgName} shared />
+                </div>
               ))}
             </CardContent>
           </Card>

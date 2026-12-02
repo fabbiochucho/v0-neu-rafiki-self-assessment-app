@@ -4,6 +4,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service"
 import { deleteAccountData, isOrganisationAdmin } from "@/lib/account-deletion"
 import { logAdminAction } from "@/lib/staff/audit"
 import { retentionCutoff } from "@/lib/ask/questions"
+import { runMonthlyOrgReports } from "@/lib/org-reports"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
@@ -45,5 +46,15 @@ export async function GET(request: Request) {
       console.error("Purge failed for one account:", e)
     }
   }
-  return NextResponse.json({ due: due?.length ?? 0, purged, questionsDeleted: questionsDeleted ?? 0 })
+  // On the 1st: this month's group totals for organisations (lib/org-reports.ts). No schedule of its own.
+  // ponytail: a failed run on the 1st skips that month; call this route with ?org_reports=1 to run it by hand.
+  let orgReports: Awaited<ReturnType<typeof runMonthlyOrgReports>> | null = null
+  if (new Date().getUTCDate() === 1 || new URL(request.url).searchParams.get("org_reports") === "1") {
+    try {
+      orgReports = await runMonthlyOrgReports(db)
+    } catch (e) {
+      console.error("Monthly organisation reports failed:", e)
+    }
+  }
+  return NextResponse.json({ due: due?.length ?? 0, purged, questionsDeleted: questionsDeleted ?? 0, orgReports })
 }
