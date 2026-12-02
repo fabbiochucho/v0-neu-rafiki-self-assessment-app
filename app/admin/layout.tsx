@@ -3,7 +3,6 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { ADMIN_PANEL_ROLES } from "@/lib/auth/roles"
 import { AdminSidebarNav } from "./admin-sidebar-nav"
-import { CreateFirstOrganization } from "./create-first-organization"
 
 export default async function AdminLayout({
   children,
@@ -31,10 +30,23 @@ export default async function AdminLayout({
     .in("role", ADMIN_PANEL_ROLES)
     .limit(1)
 
-  // Nobody could ever create a first organisation while this redirected away:
-  // offer that instead. The pages below still render only for admins.
+  // Organisations are created by NeuRafiki staff only (/staff/users, scripts/036).
+  // Say so here instead of silently sending the person to the home page.
   if (!adminMemberships || adminMemberships.length === 0) {
-    return <CreateFirstOrganization />
+    return (
+      <main className="container mx-auto max-w-lg px-4 py-12 space-y-4">
+        <h1 className="text-2xl font-bold">Organisation admin</h1>
+        <p className="text-muted-foreground">
+          You don&apos;t administer an organisation. Organisation accounts for schools, clinics and employers are set
+          up by the NeuRafiki team. To ask for one, use the contact details on the privacy page.
+        </p>
+        <p>
+          <a href="/dashboard" className="underline">
+            Back to dashboard
+          </a>
+        </p>
+      </main>
+    )
   }
 
   return (
