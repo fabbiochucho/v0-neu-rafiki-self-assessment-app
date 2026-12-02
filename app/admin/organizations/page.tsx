@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Plus, Edit2, Trash2, Users } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Edit2, Users } from "lucide-react"
 
 const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
 
@@ -61,40 +61,16 @@ export default function OrganizationsPage() {
     e.preventDefault()
     setError(null)
     try {
-      if (editingId) {
+      // Organisations are created by NeuRafiki staff only (/staff/users), so this form only edits.
+      {
         // RLS silently skips rows it won't let you change, so check the count.
         const { data, error } = await supabase
           .from("organizations")
-          .update({ name: formData.name, domain: formData.domain || null, max_profiles: formData.max_profiles })
+          .update({ name: formData.name, domain: formData.domain || null })
           .eq("id", editingId)
           .select("id")
         if (error) throw error
         if (!data || data.length === 0) throw new Error("You don't have permission to edit this organization.")
-      } else {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser()
-        if (!user) throw new Error("Not signed in")
-
-        const { data: created, error } = await supabase
-          .from("organizations")
-          .insert({
-            name: formData.name,
-            domain: formData.domain || null,
-            max_profiles: formData.max_profiles,
-            admin_user_id: user.id,
-          })
-          .select("id")
-          .single()
-        if (error) throw error
-
-        // The admin panel and /api/admin/organizations authorise via
-        // organization_members.role = 'admin', so the creator needs a
-        // membership row too, not just organizations.admin_user_id.
-        const { error: memberError } = await supabase
-          .from("organization_members")
-          .insert({ organization_id: created.id, user_id: user.id, role: "admin" })
-        if (memberError) throw memberError
       }
       mutate()
       setFormData({ name: "", domain: "", max_profiles: 5 })
@@ -103,23 +79,6 @@ export default function OrganizationsPage() {
     } catch (err) {
       console.error("Error saving organization:", err)
       setError(err instanceof Error ? err.message : "Could not save the organization.")
-    }
-  }
-
-  const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this organization?")) {
-      setError(null)
-      try {
-        // No DELETE policy exists on organizations, so RLS deletes nothing
-        // without erroring. Check the count and say so instead of failing silently.
-        const { data, error } = await supabase.from("organizations").delete().eq("id", id).select("id")
-        if (error) throw error
-        if (!data || data.length === 0) throw new Error("Organizations can't be deleted from here yet.")
-        mutate()
-      } catch (err) {
-        console.error("Error deleting organization:", err)
-        setError(err instanceof Error ? err.message : "Could not delete the organization.")
-      }
     }
   }
 
@@ -134,18 +93,12 @@ export default function OrganizationsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Organizations</h1>
-          <p className="text-muted-foreground">Manage institutional accounts and access</p>
+          <p className="text-muted-foreground">The organisations you run. New organisations are set up by the NeuRafiki team.</p>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setEditingId(null)}>
-              <Plus className="mr-2 h-4 w-4" />
-              New Organization
-            </Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editingId ? "Edit Organization" : "Create Organization"}</DialogTitle>
+              <DialogTitle>Edit Organization</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -166,19 +119,8 @@ export default function OrganizationsPage() {
                   placeholder="e.g., school.edu"
                 />
               </div>
-              <div>
-                <Label htmlFor="max_profiles">Max Profiles</Label>
-                <Input
-                  id="max_profiles"
-                  type="number"
-                  min={1}
-                  value={formData.max_profiles}
-                  onChange={(e) => setFormData({ ...formData, max_profiles: Number(e.target.value) || 1 })}
-                  required
-                />
-              </div>
               <Button type="submit" className="w-full">
-                {editingId ? "Update Organization" : "Create Organization"}
+                Update Organization
               </Button>
             </form>
           </DialogContent>
@@ -201,9 +143,6 @@ export default function OrganizationsPage() {
                   <Button size="sm" variant="ghost" onClick={() => handleEdit(org)} aria-label={`Edit ${org.name}`}>
                     <Edit2 className="h-4 w-4" />
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => handleDelete(org.id)} aria-label={`Delete ${org.name}`}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
                 </div>
               </CardTitle>
               {org.domain && <CardDescription>{org.domain}</CardDescription>}
@@ -212,7 +151,7 @@ export default function OrganizationsPage() {
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
                 <span>
-                  {org.member_count} {org.member_count === 1 ? "member" : "members"} · up to {org.max_profiles} profiles
+                  {org.member_count} {org.member_count === 1 ? "member" : "members"}
                 </span>
               </div>
               <div className="flex items-center gap-2">

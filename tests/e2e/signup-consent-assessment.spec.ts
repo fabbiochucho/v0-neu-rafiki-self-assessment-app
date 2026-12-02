@@ -49,15 +49,14 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
       .catch(() => false)
     if (onResults) break
 
-    const firstOption = page.locator('button[role="radio"]').first()
-    await firstOption.click()
-
-    const completeButton = page.getByRole("button", { name: /Complete Assessment/ })
-    if (await completeButton.isVisible().catch(() => false)) {
-      await completeButton.click()
-    } else {
-      await page.getByRole("button", { name: "Next" }).click()
+    // Each area starts with an introduction; the last question leads to a review page.
+    const step = page.getByRole("button", { name: /^(Begin this area|Submit answers)$/ })
+    if (await step.isVisible().catch(() => false)) {
+      await step.click()
+      continue
     }
+    await page.locator('button[role="radio"]').first().click()
+    await page.getByRole("button", { name: /^(Next|Review answers)$/ }).click()
   }
 
   await expect(page.getByText("Assessment Results")).toBeVisible()

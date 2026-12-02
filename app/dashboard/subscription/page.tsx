@@ -155,8 +155,7 @@ export default function SubscriptionPage() {
                 <CardHeader>
                   <CardTitle>{plan.name}</CardTitle>
                   <CardDescription>
-                    ${plan.price}
-                    {plan.period ? `/${plan.period}` : ""}
+                    {plan.price ? `US$${plan.price} for one ${plan.period}` : "No charge"}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

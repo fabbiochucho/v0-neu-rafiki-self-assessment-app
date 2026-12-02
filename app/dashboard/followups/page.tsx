@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
-import { Calendar, Clock, TrendingUp } from "lucide-react"
+import { ArrowLeft, Calendar, Clock } from "lucide-react"
+import { nextFollowupDate } from "@/lib/assessment/followups"
 import Link from "next/link"
 
 const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
@@ -63,31 +64,14 @@ export default function FollowupsPage() {
   const handleCreateSchedule = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const startDate = new Date()
-      const nextDate = new Date(startDate)
-
-      // Calculate next scheduled date based on type
-      switch (followupType) {
-        case "weekly":
-          nextDate.setDate(nextDate.getDate() + 7)
-          break
-        case "monthly":
-          nextDate.setMonth(nextDate.getMonth() + 1)
-          break
-        case "quarterly":
-          nextDate.setMonth(nextDate.getMonth() + 3)
-          break
-        case "biannual":
-          nextDate.setMonth(nextDate.getMonth() + 6)
-          break
-      }
+      const today = new Date().toISOString().split("T")[0]
 
       const { error } = await supabase.from("assessment_followup_schedules").insert([
         {
           profile_id: selectedProfile,
           followup_type: followupType,
-          schedule_start: startDate.toISOString().split("T")[0],
-          next_scheduled_date: nextDate.toISOString().split("T")[0],
+          schedule_start: today,
+          next_scheduled_date: nextFollowupDate(followupType, today),
           status: "active",
         },
       ])
@@ -102,17 +86,11 @@ export default function FollowupsPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "bg-green-500/10 text-green-700"
-      case "paused":
-        return "bg-yellow-500/10 text-yellow-700"
-      case "completed":
-        return "bg-blue-500/10 text-blue-700"
-      default:
-        return "bg-gray-500/10 text-gray-700"
-    }
+  // Pausing stops the reminder emails (the cron only reads active schedules).
+  const setStatus = async (id: string, status: "active" | "paused") => {
+    const { error } = await supabase.from("assessment_followup_schedules").update({ status }).eq("id", id)
+    if (error) console.error("Error updating follow-up schedule:", error)
+    mutateSchedules()
   }
 
   const getDueIndicator = (daysUntil: number) => {
@@ -123,11 +101,18 @@ export default function FollowupsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="container mx-auto space-y-6 px-4 py-8">
+      <Link href="/dashboard" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
+        Dashboard
+      </Link>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Follow-Up Assessments</h1>
-          <p className="text-muted-foreground">Track longitudinal changes and schedule periodic assessments</p>
+          <p className="text-muted-foreground">
+            Set a reminder to screen again. When a follow-up is due, start a new screening for that profile; finishing
+            it moves the schedule on to the next date.
+          </p>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogTrigger asChild>
@@ -202,9 +187,12 @@ export default function FollowupsPage() {
                           <p className={`text-sm font-medium ${dueInfo.color}`}>{dueInfo.label}</p>
                           <Badge className="mt-1 capitalize">{schedule.followup_type}</Badge>
                         </div>
-                        <Link href={`/assessment/new?followup=${schedule.id}`}>
-                          <Button size="sm">Complete</Button>
-                        </Link>
+                        <Button size="sm" asChild>
+                          <Link href="/assessment/start">Start screening</Link>
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => setStatus(schedule.id, "paused")}>
+                          Pause
+                        </Button>
                       </div>
                     </div>
                   </CardContent>
@@ -214,32 +202,43 @@ export default function FollowupsPage() {
         </div>
       </div>
 
-      {/* Follow-Up History */}
-      <div>
-        <h2 className="mb-4 text-lg font-semibold">Follow-Up Results</h2>
-        <div className="grid gap-4">
-          {schedules
-            ?.filter((s) => s.status === "completed")
-            ?.map((schedule) => (
-              <Card key={schedule.id}>
-                <CardContent className="pt-6">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{schedule.profile_name}</h3>
-                      <p className="text-sm text-muted-foreground">Completed {schedule.followup_type} assessment</p>
-                    </div>
-                    <Link href={`/dashboard/followups/${schedule.id}/results`}>
-                      <Button variant="outline" size="sm">
-                        <TrendingUp className="mr-2 h-4 w-4" />
-                        View Results
+      {/* Paused: no reminders are sent until resumed */}
+      {schedules?.some((s) => s.status === "paused") && (
+        <div>
+          <h2 className="mb-4 text-lg font-semibold">Paused</h2>
+          <div className="grid gap-4">
+            {schedules
+              .filter((s) => s.status === "paused")
+              .map((schedule) => (
+                <Card key={schedule.id}>
+                  <CardContent className="pt-6">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="font-semibold">{schedule.profile_name}</h3>
+                        <p className="text-sm capitalize text-muted-foreground">{schedule.followup_type}, no reminders</p>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => setStatus(schedule.id, "active")}>
+                        Resume
                       </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      <p className="text-sm text-muted-foreground">
+        Results of every screening are under{" "}
+        <Link href="/dashboard/reports" className="underline">
+          Reports
+        </Link>
+        , and how they change is under{" "}
+        <Link href="/dashboard/progress" className="underline">
+          Progress over time
+        </Link>
+        .
+      </p>
     </div>
   )
 }
