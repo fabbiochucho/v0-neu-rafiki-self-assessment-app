@@ -120,6 +120,20 @@ export default function PrivacyPage() {
           ),
         },
         {
+          id: "organisations",
+          heading: "Sharing with your school or clinic",
+          body: (
+            <p>
+              If you belong to an organisation on NeuRafiki, it can&apos;t see your screenings. Where group reports are
+              switched on for a school or clinic, you can choose, one screening at a time, to add a summary to its
+              group totals: only the area and whether the indication was low, moderate or high. The organisation sees
+              rounded totals once a month, and only for an area that at least 10 people have shared. It never sees
+              your name, your answers, your scores or whether you shared. You can stop sharing at any time in your
+              account. Sharing also ends when you leave the organisation, and after 12 months.
+            </p>
+          ),
+        },
+        {
           id: "newsletter",
           heading: "Newsletter",
           body: (
@@ -244,7 +258,10 @@ export default function PrivacyPage() {
                 Delete your account and all its data yourself, at any time, from your{" "}
                 <Link href="/account">account page</Link>.
               </li>
-              <li>Ask for a copy of your data or a correction by emailing {email}.</li>
+              <li>
+                Download a copy of your data from your <Link href="/account">account page</Link>, or ask for a copy or
+                a correction by emailing {email}.
+              </li>
               <li>
                 If you&apos;re unhappy with how we handle your data, you can complain to the Nigeria Data Protection
                 Commission (<a href="https://ndpc.gov.ng">ndpc.gov.ng</a>) or to the data-protection authority where you

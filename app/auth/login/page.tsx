@@ -148,6 +148,13 @@ function LoginForm() {
                       Forgot your password?
                     </Link>
                   </div>
+                  {error && /confirm/i.test(error) && (
+                    <p className="text-sm">
+                      <Link href="/auth/sign-up-success" className="underline">
+                        Send the confirmation email again
+                      </Link>
+                    </p>
+                  )}
                   {error && (
                     <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
                       {error}

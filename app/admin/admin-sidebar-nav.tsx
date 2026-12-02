@@ -2,15 +2,15 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Users, Settings, BarChart3, BookOpen } from "lucide-react"
+import { LayoutDashboard, Users, FileText, BookOpen, BarChart3 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/organizations", label: "Organizations", icon: Users },
   { href: "/admin/questions", label: "Question Bank", icon: BookOpen },
-  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin/enrollment", label: "Bulk Enrollment", icon: FileText },
+  { href: "/admin/reports", label: "Group Reports", icon: BarChart3 },
 ]
 
 /**

@@ -3,6 +3,8 @@ import { createServiceRoleClient } from "@/lib/supabase/service"
 import { sendEmail } from "@/lib/email/mailer"
 import { isReminderDue } from "@/lib/assessment/followups"
 import { closeDueOrganizations } from "@/lib/organizations"
+import { isCronRequest } from "@/lib/cron-auth"
+import { followUpAllowed } from "@/lib/entitlements"
 
 // Reads no cookies()/headers() from next/headers (createServiceRoleClient()
 // doesn't touch the request at all), so without this Next.js would treat it
@@ -16,17 +18,12 @@ export const dynamic = "force-dynamic"
  * Uses the service-role client because this has no user session to scope
  * RLS to -- it's a trusted backend job, not a user request.
  *
- * Vercel automatically sends `Authorization: Bearer ${CRON_SECRET}` on cron
- * invocations when CRON_SECRET is set, so checking it here is enough to
- * reject requests that didn't come from Vercel's scheduler.
+ * Refuses every call unless it carries `Authorization: Bearer ${CRON_SECRET}`
+ * (lib/cron-auth.ts), including when CRON_SECRET is not set.
  */
 export async function GET(request: NextRequest) {
-  const cronSecret = process.env.CRON_SECRET
-  if (cronSecret) {
-    const authHeader = request.headers.get("authorization")
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+  if (!isCronRequest(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
   const supabase = createServiceRoleClient()
@@ -48,6 +45,7 @@ export async function GET(request: NextRequest) {
         next_scheduled_date,
         last_reminder_sent_at,
         user_profiles (
+          user_id,
           full_name,
           preferred_name,
           profiles ( email )
@@ -67,8 +65,13 @@ export async function GET(request: NextRequest) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "")
   const results: { scheduleId: string; sent: boolean }[] = []
 
+  // Follow-up reminders are Premium: someone on the free plan can't open the page to pause them, so don't email them.
+  const allowed = new Map<string, boolean>()
   for (const schedule of due as any[]) {
     const profile = schedule.user_profiles
+    const ownerId = profile?.user_id as string | undefined
+    if (ownerId && !allowed.has(ownerId)) allowed.set(ownerId, await followUpAllowed(supabase, ownerId))
+    if (ownerId && !allowed.get(ownerId)) continue
     const email = profile?.profiles?.email
     if (!email) {
       console.warn(`[cron/followup-reminders] schedule ${schedule.id} has no resolvable account email, skipping`)

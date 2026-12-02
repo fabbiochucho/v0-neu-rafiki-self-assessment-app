@@ -31,6 +31,15 @@ export async function getPlan(supabase: SupabaseClient, userId: string): Promise
   return data?.status === "active" && data.tier === "premium" ? "premium" : "free"
 }
 
+/**
+ * Follow-up reminders and progress over time are Premium (lib/constants/subscriptions.ts).
+ * Where payments aren't set up (local, preview) there is nothing to buy, so nobody is locked out.
+ */
+export async function followUpAllowed(supabase: SupabaseClient, userId: string): Promise<boolean> {
+  if (!process.env.FLUTTERWAVE_SECRET_KEY) return true
+  return entitlementsFor(await getPlan(supabase, userId)).follow_up
+}
+
 export function isCompanionConfigured(): boolean {
   return aiProvider() !== null
 }

@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright"
 
 // Public pages must have no serious or critical WCAG 2.2 A/AA violations.
 // Runs in CI against `pnpm start` (see .github/workflows/ci.yml).
-const PAGES = ["/", "/about", "/faq", "/blog", "/contact", "/support/resources", "/privacy", "/terms", "/guidelines", "/accessibility", "/auth/login", "/auth/sign-up"]
+const PAGES = ["/", "/about", "/faq", "/pricing", "/blog", "/contact", "/support/resources", "/privacy", "/terms", "/guidelines", "/accessibility", "/auth/login", "/auth/sign-up"]
 
 for (const path of PAGES) {
   test(`accessibility: ${path}`, async ({ page }) => {
