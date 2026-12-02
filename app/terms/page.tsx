@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { LegalPage } from "@/components/legal-page"
 import { LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_OWNER } from "@/lib/legal"
+import { ORG_REPORT_TERMS } from "@/lib/org-reports"
 
 export const metadata = {
   title: "Terms of use | NeuRafiki",
@@ -72,6 +73,27 @@ export default function TermsPage() {
               </li>
               <li>For other billing questions, email {email}.</li>
             </ul>
+          ),
+        },
+        {
+          id: "organisations",
+          heading: "Organisations and group reports",
+          body: (
+            <>
+              <p>
+                A school or clinic can be given group reports: rounded totals from members who chose to share a
+                summary of a screening. Before they work, the organisation&apos;s administrator must accept these
+                terms on its behalf:
+              </p>
+              <ul>
+                {ORG_REPORT_TERMS.map((term) => (
+                  <li key={term}>{term}</li>
+                ))}
+              </ul>
+              <p>
+                If your organisation asks you to share, or to show whether you did, you can tell us at {email}.
+              </p>
+            </>
           ),
         },
         {

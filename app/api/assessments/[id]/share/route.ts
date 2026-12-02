@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { createServiceRoleClient } from "@/lib/supabase/service"
 import { getOwnedAssessment } from "@/lib/assessment/authorize"
 import { profileAge } from "@/lib/assessment/journey"
-import { SHARE_CONSENT_VERSION, reportsOn, shareConsentText } from "@/lib/org-reports"
+import { REPORT_ORG_COLUMNS, SHARE_CONSENT_VERSION, reportsOn, shareConsentText } from "@/lib/org-reports"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -15,7 +15,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * The level is read from the results here on the server, so a client can't
  * send a made-up one, and the row is written with the service role only after
  * every check passes: the screening is theirs and complete, they are a member,
- * and staff have switched reports on for that organisation.
+ * staff have switched reports on for that organisation, and its admin has accepted the report terms.
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!membership) return NextResponse.json({ error: "You aren't a member of that organisation." }, { status: 403 })
 
   const service = createServiceRoleClient()
-  const { data: org } = await service.from("organizations").select("id, name, org_type").eq("id", orgId).maybeSingle()
+  const { data: org } = await service.from("organizations").select(REPORT_ORG_COLUMNS).eq("id", orgId).maybeSingle()
   if (!org || !(await reportsOn(org))) return NextResponse.json({ error: "Sharing isn't available for that organisation." }, { status: 403 })
 
   const { data: results } = await supabase.from("assessment_results").select("domain_name, risk_level").eq("assessment_id", id)

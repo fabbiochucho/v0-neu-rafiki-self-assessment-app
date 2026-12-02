@@ -214,7 +214,7 @@ export default async function AccountPage() {
               <CardTitle>What you share with organisations</CardTitle>
               <CardDescription>
                 Summaries you chose to include in an organisation&apos;s group totals. The organisation can&apos;t see
-                your name or your results. Stopping removes you from its next monthly report.
+                your name or your results. Stopping removes you the next time its totals are updated.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
