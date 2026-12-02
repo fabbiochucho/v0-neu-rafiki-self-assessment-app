@@ -91,6 +91,13 @@ export default function PrivacyPage() {
                 can delete it sooner on your Ask page. When it&apos;s answered we email you a link, not the question or the
                 answer.
               </p>
+              <p>
+                You can also choose to ask questions in Telegram by linking a chat from your Account page. We then keep
+                the Telegram chat number next to your account so we know who is asking, until you unlink it (send /stop
+                to the bot, or use your Account page) or delete your account. Your questions and our answers pass
+                through Telegram&apos;s servers, so don&apos;t include names or other identifying details. We never send
+                screenings, answers or results to Telegram.
+              </p>
             </>
           ),
         },
@@ -156,6 +163,10 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Sentry:</strong> error reports, so we can find and fix bugs.
+                </li>
+                <li>
+                  <strong>Telegram:</strong> only if you link a Telegram chat, to carry the questions you send there and
+                  our answers.
                 </li>
                 <li>
                   <strong>WhoGoHost (Go54):</strong> email hosting, for sending reminders and forwarding contact messages.

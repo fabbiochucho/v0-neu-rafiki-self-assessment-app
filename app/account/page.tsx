@@ -16,6 +16,10 @@ import { createServiceRoleClient } from "@/lib/supabase/service"
 import { otherMembers } from "@/lib/organizations"
 import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
 import { NewsletterToggle } from "@/components/account/newsletter-toggle"
+import { TelegramLink } from "@/components/account/telegram-link"
+import { telegramConfigured } from "@/lib/telegram/api"
+import { CODE_MINUTES } from "@/lib/telegram/bot"
+import { isEnabled } from "@/lib/features"
 import { OrgShareControl } from "@/components/assessment/org-share-control"
 
 function EntitlementList({ items }: { items: [string, boolean][] }) {
@@ -47,6 +51,12 @@ export default async function AccountPage() {
 
   const plan = await getPlan(supabase, user.id)
   const ent = entitlementsFor(plan)
+  // Telegram is offered only when the bot is set up and Ask is on for this person.
+  const telegramOn = telegramConfigured() && (await isEnabled("ai.ask", { userId: user.id, plan }))
+  const telegramLinked = telegramOn
+    ? ((await createServiceRoleClient().from("telegram_links").select("chat_id", { count: "exact", head: true }).eq("user_id", user.id))
+        .count ?? 0)
+    : 0
   const andaUrl = getSiblingAppUrl()
   const link = andaUrl ? await getActiveAllianceLink(supabase, user.id) : null
   const anda = link ? await fetchAndaEntitlements({ localUserId: user.id, remoteUserId: link.remote_user_id }) : null
@@ -232,6 +242,22 @@ export default async function AccountPage() {
             <NewsletterToggle on={newsletterOn} />
           </CardContent>
         </Card>
+
+        {telegramOn && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Ask on Telegram</CardTitle>
+              <CardDescription>
+                Ask NeuRafiki questions in Telegram, which works on slow connections. Answers come only from approved
+                sources, from an AI, not a person. Your questions pass through Telegram to reach us, so don&apos;t include
+                names or other details that identify anyone. Screenings and results are never sent to Telegram.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <TelegramLink linked={telegramLinked} minutes={CODE_MINUTES} />
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
