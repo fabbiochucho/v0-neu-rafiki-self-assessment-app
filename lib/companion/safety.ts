@@ -8,6 +8,8 @@
 // 2. Output guard: replaces a reply that states a diagnosis ("you are
 //    autistic", "you have ADHD") with careful wording.
 
+import { CRISIS_PATTERNS_OTHER, DIAGNOSTIC_CLAIMS_OTHER } from "@/lib/companion/safety-languages"
+
 const CRISIS_PATTERNS: RegExp[] = [
   /\b(kill|hurt|harm|cut)(s|ing|ed|ting)?\s+(myself|herself|himself|themselves|my ?self)\b/i,
   /\bsuicid(e|al)\b/i,
@@ -22,7 +24,7 @@ const CRISIS_PATTERNS: RegExp[] = [
 ]
 
 export function isCrisisMessage(text: string): boolean {
-  return CRISIS_PATTERNS.some((p) => p.test(text))
+  return CRISIS_PATTERNS.some((p) => p.test(text)) || CRISIS_PATTERNS_OTHER.some((p) => p.test(text))
 }
 
 export const CRISIS_REPLY =
@@ -35,7 +37,7 @@ const DIAGNOSTIC_CLAIM =
   /\b(you|they|he|she|your child)\s+(are|is|has|have)\s+(definitely\s+|clearly\s+|probably\s+)?(autistic|dyslexic|dyspraxic|adhd|autism|dyslexia|dyspraxia)\b/i
 
 export function containsDiagnosticClaim(text: string): boolean {
-  return DIAGNOSTIC_CLAIM.test(text)
+  return DIAGNOSTIC_CLAIM.test(text) || DIAGNOSTIC_CLAIMS_OTHER.some((p) => p.test(text))
 }
 
 export const DIAGNOSTIC_FALLBACK =

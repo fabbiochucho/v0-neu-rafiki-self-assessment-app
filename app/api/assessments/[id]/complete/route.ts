@@ -4,6 +4,7 @@ import { createServiceRoleClient, getAssessmentEncryptionKey } from "@/lib/supab
 import { getOwnedAssessment, hasValidAssessmentConsent } from "@/lib/assessment/authorize"
 import { computeDomainResults, type QuestionWithDomain } from "@/lib/assessment/scoring"
 import { loadAssessmentQuestions } from "@/lib/assessment/questions"
+import { nextFollowupDate } from "@/lib/assessment/followups"
 
 interface RouteParams {
   params: Promise<{ id: string }>
@@ -109,6 +110,29 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
 
   if (updateError) {
     return NextResponse.json({ error: "Failed to mark assessment completed" }, { status: 500 })
+  }
+
+  // A completed screening counts as the follow-up for this profile's schedules
+  // that are due, or due within a week: move them on to their next date so the
+  // daily reminder stops. A failure here must not fail the screening itself.
+  const today = new Date().toISOString().slice(0, 10)
+  const { data: dueSchedules, error: dueError } = await supabase
+    .from("assessment_followup_schedules")
+    .select("id, followup_type")
+    .eq("profile_id", assessment.profile_id)
+    .eq("status", "active")
+    .lte("next_scheduled_date", nextFollowupDate("weekly", today))
+  if (dueError) console.error("[api/assessments/complete] follow-up schedule lookup failed:", dueError.message)
+  for (const s of dueSchedules || []) {
+    const { error: advanceError } = await supabase
+      .from("assessment_followup_schedules")
+      .update({
+        next_scheduled_date: nextFollowupDate(s.followup_type, today),
+        last_completed_date: today,
+        last_reminder_sent_at: null,
+      })
+      .eq("id", s.id)
+    if (advanceError) console.error("[api/assessments/complete] follow-up schedule update failed:", advanceError.message)
   }
 
   return NextResponse.json({ results: domainResults })

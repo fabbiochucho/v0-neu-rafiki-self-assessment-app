@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { notifyTelegram } from "@/lib/telegram/api"
+import { siteUrl } from "@/lib/newsletter"
 import { StaffPage } from "@/components/staff/staff-page"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -46,6 +48,8 @@ async function answer(form: FormData) {
       text: `A NeuRafiki clinician has answered the question you sent. Read it here: ${site}/ask`,
     })
   }
+  // Like the email, the Telegram notice carries only a link.
+  await notifyTelegram(q.user_id, `A NeuRafiki clinician has answered the question you sent. Read it here: ${siteUrl()}/ask`)
   if (form.get("save_as_source") === "on") {
     const row = expertSourceDraft(q, text, staff)
     const { data: src } = await db.from("kb_sources").insert(row).select("id").single()

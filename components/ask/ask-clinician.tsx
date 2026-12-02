@@ -2,11 +2,12 @@
 
 import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { CONSENT_TEXT } from "@/lib/ask/core"
+import { askText } from "@/lib/ask/i18n"
 
 /** "Ask a clinician" under a reply: consent first, then one POST. Shown only while ai.ask.handoff is on. */
 export function AskClinician({ question, language = "en" }: { question: string; language?: string }) {
   const id = useId()
+  const t = askText(language)
   const [open, setOpen] = useState(false)
   const [consent, setConsent] = useState(false)
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
@@ -43,10 +44,10 @@ export function AskClinician({ question, language = "en" }: { question: string; 
     <span className="mt-2 block space-y-2 rounded-md border p-2 text-xs">
       <label htmlFor={id} className="flex gap-2">
         <input id={id} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>{CONSENT_TEXT}</span>
+        <span>{t.consent}</span>
       </label>
       <Button type="button" size="sm" disabled={!consent || state === "sending"} onClick={send}>
-        {state === "sending" ? "Sending…" : "Send to a clinician"}
+        {state === "sending" ? "Sending…" : t.sendToClinician}
       </Button>
       {msg && (
         <span role="alert" className="block">

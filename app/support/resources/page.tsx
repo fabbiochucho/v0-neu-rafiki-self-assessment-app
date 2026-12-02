@@ -1,9 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MapPin, Phone, Mail, Globe, Search, Users, BookOpen, AlertTriangle } from "lucide-react"
+import { MapPin, Phone, Mail, Globe, AlertTriangle } from "lucide-react"
 import { isFederationEnabled, getSiblingAppUrl } from "@/lib/federation/config"
 
 interface Resource {
@@ -149,9 +146,6 @@ async function loadResources(): Promise<{ resources: Resource[]; isFallback: boo
 
 export default async function ResourcesPage() {
   const { resources, isFallback } = await loadResources()
-  const categories = Array.from(new Set(resources.map((r) => r.category)))
-  const countries = Array.from(new Set(resources.map((r) => r.country)))
-  const serviceTypes = Array.from(new Set(resources.map((r) => r.serviceType)))
 
   return (
     <div className="min-h-screen bg-background">
@@ -180,53 +174,6 @@ export default async function ResourcesPage() {
             </CardContent>
           </Card>
         )}
-
-        {/* Search & Filter */}
-        <Card className="mb-8">
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by service name, condition, or location..."
-                  className="pl-10"
-                />
-              </div>
-
-              <Tabs defaultValue="category" className="w-full">
-                <TabsList>
-                  <TabsTrigger value="category">By Category</TabsTrigger>
-                  <TabsTrigger value="country">By Country</TabsTrigger>
-                  <TabsTrigger value="type">By Service Type</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="category" className="flex flex-wrap gap-2 mt-4">
-                  {categories.map((cat) => (
-                    <Badge key={cat} variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground">
-                      {cat}
-                    </Badge>
-                  ))}
-                </TabsContent>
-
-                <TabsContent value="country" className="flex flex-wrap gap-2 mt-4">
-                  {countries.map((country) => (
-                    <Badge key={country} variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground">
-                      {country}
-                    </Badge>
-                  ))}
-                </TabsContent>
-
-                <TabsContent value="type" className="flex flex-wrap gap-2 mt-4">
-                  {serviceTypes.map((type) => (
-                    <Badge key={type} variant="outline" className="cursor-pointer hover:bg-primary hover:text-primary-foreground">
-                      {type}
-                    </Badge>
-                  ))}
-                </TabsContent>
-              </Tabs>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Resources Grid */}
         <div className="grid gap-6">
@@ -295,41 +242,6 @@ export default async function ResourcesPage() {
           ))}
         </div>
 
-        {/* Additional Resources */}
-        <div className="mt-12">
-          <h2 className="text-2xl font-bold mb-6">Additional Resources</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <BookOpen className="h-5 w-5" />
-                  Educational Materials
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground mb-4">
-                  Access guides, handbooks, and educational materials about neurodivergence
-                </p>
-                <Button variant="outline" className="w-full bg-transparent">Learn More</Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Users className="h-5 w-5" />
-                  Community Support Groups
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground mb-4">
-                  Connect with other families and individuals in support groups
-                </p>
-                <Button variant="outline" className="w-full bg-transparent">Join Community</Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
       </div>
     </div>
   )

@@ -3,6 +3,7 @@
 // The AI answers only from passages of approved sources (kb_match). Anything it can't support is never
 // guessed: the person is pointed to a qualified professional (or, once a clinician joins, to a clinician).
 import { containsDiagnosticClaim } from "@/lib/companion/safety"
+import { MEDICATION_OTHER } from "@/lib/companion/safety-languages"
 
 export const LANGUAGES = { en: "English", fr: "French", pt: "Portuguese", sw: "Swahili", ar: "Arabic" } as const
 export type Lang = keyof typeof LANGUAGES
@@ -154,11 +155,12 @@ export function decide(raw: string | null, passages: Passage[], fallback: Lang):
   return { status: "answered", answer: m.answer, citations, language }
 }
 
-// ponytail: keyword screen, English only; it errs toward sending people to a professional. Add fr/pt/sw/ar terms with PR 3.
+// ponytail: keyword screen; it errs toward sending people to a professional. French, Portuguese, Swahili and
+// Arabic terms are in lib/companion/safety-languages.ts (drafts awaiting native review).
 const MEDICATION =
   /\b(dose|dosage|doses|mg|milligrams?|medications?|medicines?|drugs?|tablets?|pills?|prescri\w*|ritalin|methylphenidate|risperidone|aripiprazole|atomoxetine|melatonin|stimulants?)\b/i
 export function isMedicationQuestion(text: string): boolean {
-  return MEDICATION.test(text)
+  return MEDICATION.test(text) || MEDICATION_OTHER.some((p) => p.test(text))
 }
 
 /**

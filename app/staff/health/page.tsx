@@ -11,6 +11,9 @@ import { aiProvider } from "@/lib/ai"
 import vercel from "@/vercel.json"
 import { AskEvals } from "@/components/staff/ask-evals"
 import { canRunEvals } from "@/lib/ask/evals"
+import { AskFeedback } from "@/components/staff/ask-feedback"
+import { telegramApi, telegramConfigured } from "@/lib/telegram/api"
+import { siteUrl } from "@/lib/newsletter"
 
 export const dynamic = "force-dynamic"
 export const metadata = { title: "System health | NeuRafiki staff", robots: { index: false } }
@@ -42,6 +45,22 @@ async function review(formData: FormData) {
   redirect(`/staff/health?msg=${encodeURIComponent(msg)}`)
 }
 
+/** Points the Telegram bot at this site's webhook, with the secret Telegram must send back on every call. */
+async function connectTelegram() {
+  "use server"
+  const staff = await staffForAction("features.edit")
+  if (!staff) return
+  if (!telegramConfigured()) redirect("/staff/health?msg=Set%20the%20three%20TELEGRAM_%20settings%20first.")
+  const url = `${siteUrl()}/api/telegram/webhook`
+  const ok = await telegramApi("setWebhook", {
+    url,
+    secret_token: process.env.TELEGRAM_WEBHOOK_SECRET,
+    allowed_updates: ["message"],
+  })
+  await logAdminAction(staff, "telegram.connect", { type: "telegram_webhook", after: { url, ok } })
+  redirect(`/staff/health?msg=${encodeURIComponent(ok ? "Telegram bot connected." : "Telegram refused the request. Check the bot token.")}`)
+}
+
 const set = (v: string | undefined) => Boolean(v && v.trim())
 
 // The AI test run (components/staff/ask-evals.tsx) can take a few minutes.
@@ -50,7 +69,7 @@ export const maxDuration = 300
 export default async function HealthPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const staff = await requireStaff("health.read")
   const { msg } = await searchParams
-  const can = allowed(staff, ["users.suspend"])
+  const can = allowed(staff, ["users.suspend", "features.edit"])
   const db = createServiceRoleClient()
   const day = new Date(Date.now() - 86_400_000).toISOString()
   const week = new Date(Date.now() - 7 * 86_400_000).toISOString()
@@ -69,6 +88,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
     ["AI provider", !!aiProvider()],
     ["Flutterwave", set(process.env.FLUTTERWAVE_SECRET_KEY)],
     ["Scheduled jobs (CRON_SECRET)", set(process.env.CRON_SECRET)],
+    ["Telegram bot (TELEGRAM_BOT_TOKEN, _BOT_USERNAME, _WEBHOOK_SECRET; optional)", telegramConfigured()],
     ["Error reporting (Sentry)", set(process.env.NEXT_PUBLIC_SENTRY_DSN) || set(process.env.SENTRY_DSN)],
   ]
   return (
@@ -89,6 +109,14 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
                 </li>
               ))}
             </ul>
+            {telegramConfigured() && can.has("features.edit") && (
+              <form action={connectTelegram} className="mt-3">
+                <Button type="submit" size="sm" variant="outline">Connect Telegram bot</Button>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Do this once after setting the bot up, and again if the site address or the webhook secret changes.
+                </p>
+              </form>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -158,6 +186,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
         </CardContent>
       </Card>
       <AskEvals canRun={canRunEvals(staff.role)} />
+      <AskFeedback showNotes={canRunEvals(staff.role)} />
     </StaffPage>
   )
 }

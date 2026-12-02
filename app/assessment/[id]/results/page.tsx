@@ -1,4 +1,5 @@
 import { Tooltip } from "@/components/ui/tooltip"
+import { isEnabled } from "@/lib/features"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,6 +12,10 @@ import { ResultsCharts } from "@/components/assessment/results-charts"
 import { Companion } from "@/components/companion/companion"
 import { isCompanionConfigured } from "@/lib/entitlements"
 import { getSiblingAppUrl } from "@/lib/federation/config"
+import { createServiceRoleClient } from "@/lib/supabase/service"
+import { profileAge } from "@/lib/assessment/journey"
+import { shareConsentText, shareableOrgs } from "@/lib/org-reports"
+import { OrgShareControl } from "@/components/assessment/org-share-control"
 import { ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Bar, PieChart, Pie, Cell } from "recharts"
 
 interface AssessmentResultsPageProps {
@@ -53,6 +58,23 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
   }
 
   const andaUrl = getSiblingAppUrl()
+
+  // Organisations (schools, clinics) this person belongs to that have group reports on,
+  // and whether this screening's summary is already shared with each. Empty for most people.
+  let shareOrgs: { id: string; name: string; shared: boolean }[] = []
+  if (assessment.status === "completed") {
+    try {
+      const orgs = await shareableOrgs(supabase, createServiceRoleClient(), data.user.id)
+      const { data: shares } = orgs.length
+        ? await supabase.from("organization_result_shares").select("organization_id").eq("assessment_id", id)
+        : { data: [] as { organization_id: string }[] }
+      shareOrgs = orgs.map((o) => ({ ...o, shared: !!shares?.some((s) => s.organization_id === o.id) }))
+    } catch {
+      shareOrgs = []
+    }
+  }
+  const profileYears = profileAge(assessment.user_profiles)
+  const forChild = profileYears > 0 && profileYears < 18
   const results = assessment.assessment_results || []
   const completedDate = new Date(assessment.completed_at).toLocaleDateString()
 
@@ -90,6 +112,16 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         high: "Consider occupational therapy evaluation for sensory integration strategies.",
         moderate: "Implement sensory accommodations in daily routines and environments.",
         low: "Continue supporting sensory preferences with environmental modifications as needed.",
+      },
+      "Dyspraxia/Motor Coordination": {
+        high: "Consider an assessment by an occupational therapist or physiotherapist with experience in motor coordination.",
+        moderate: "Break physical tasks into small steps, allow extra time for writing and self-care, and watch how coordination develops.",
+        low: "Keep encouraging everyday movement, play and practical tasks, and note any changes over time.",
+      },
+      "Executive Function": {
+        high: "Consider an evaluation by a psychologist or paediatrician, and ask the school or workplace about support with planning and organisation.",
+        moderate: "Use routines, checklists and visual reminders, and break larger tasks into smaller steps.",
+        low: "Continue with the routines and planning habits that already work, and note any changes over time.",
       },
     }
 
@@ -202,6 +234,30 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
           </div>
         </div>
 
+        {shareOrgs.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Share with your organisation</CardTitle>
+              <CardDescription>
+                Optional. Nothing is shared unless you tick the box and choose Share. Your organisation can&apos;t see
+                whether you shared, and has agreed not to ask you to share or to show that you did.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {shareOrgs.map((o) => (
+                <OrgShareControl
+                  key={o.id}
+                  assessmentId={id}
+                  orgId={o.id}
+                  orgName={o.name}
+                  shared={o.shared}
+                  consentText={shareConsentText(o.name, forChild)}
+                />
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Completion + handoff to ANDA (cross-app contract) */}
         {assessment.status === "completed" && (
           <Card className="mb-8 border-primary/30 bg-primary/5">
@@ -275,7 +331,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
               Separate from your screening results. Ask what the results mean, about strengths, areas to explore, or
               questions to bring to a professional or educator.
             </p>
-            <Companion mode="after" assessmentId={id} />
+            <Companion mode="after" assessmentId={id} askOn={await isEnabled("ai.ask", { userId: data.user.id })} />
           </div>
         )}
 
@@ -347,7 +403,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
                 </Button>
               </Link>
 
-              <Link href="/assessment/start">
+              <Link href="/dashboard/followups">
                 <Button variant="outline" className="w-full justify-start bg-transparent">
                   <TrendingUp className="h-4 w-4 mr-2" />
                   Schedule Follow-up Assessment

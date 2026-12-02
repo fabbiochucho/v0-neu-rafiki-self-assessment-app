@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { Heart, ArrowLeft, Calendar, Plus, Clock, MapPin, Phone } from "lucide-react"
+import { Heart, ArrowLeft, Calendar, Clock, MapPin } from "lucide-react"
 
 export default async function AppointmentsPage() {
   const supabase = await createClient()
@@ -76,10 +76,6 @@ export default async function AppointmentsPage() {
                 <span className="text-xl font-bold text-foreground">NeuRafiki</span>
               </div>
             </div>
-            <Button>
-              <Plus className="h-4 w-4 mr-2" />
-              Schedule Appointment
-            </Button>
           </div>
         </div>
       </header>
@@ -191,15 +187,6 @@ export default async function AppointmentsPage() {
                         )}
                       </div>
 
-                      <div className="flex items-center space-x-2 ml-4">
-                        <Button variant="outline" size="sm">
-                          <Phone className="h-4 w-4 mr-2" />
-                          Contact
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          Reschedule
-                        </Button>
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -255,11 +242,11 @@ export default async function AppointmentsPage() {
               <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-semibold mb-2">No Appointments Scheduled</h3>
               <p className="text-muted-foreground mb-6">
-                Schedule appointments with healthcare professionals based on your assessment results.
+                You can&apos;t book appointments here yet. To find a professional or a support service, see Support and
+                Resources.
               </p>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Schedule First Appointment
+              <Button asChild>
+                <Link href="/support/resources">Find support services</Link>
               </Button>
             </CardContent>
           </Card>

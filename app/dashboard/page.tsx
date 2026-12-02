@@ -61,6 +61,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   Reports
                 </Button>
               </Link>
+              <Link href="/dashboard/followups">
+                <Button variant="ghost" size="sm">
+                  Follow-ups
+                </Button>
+              </Link>
               <Link href="/check-in">
                 <Button variant="ghost" size="sm">
                   <Calendar className="h-4 w-4 mr-2" aria-hidden="true" />

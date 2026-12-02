@@ -91,6 +91,18 @@ export default function PrivacyPage() {
                 can delete it sooner on your Ask page. When it&apos;s answered we email you a link, not the question or the
                 answer.
               </p>
+              <p>
+                You can also choose to ask questions in Telegram by linking a chat from your Account page. We then keep
+                the Telegram chat number next to your account so we know who is asking, until you unlink it (send /stop
+                to the bot, or use your Account page) or delete your account. Your questions and our answers pass
+                through Telegram&apos;s servers, so don&apos;t include names or other identifying details. We never send
+                screenings, answers or results to Telegram.
+              </p>
+              <p>
+                Under an answer you can tell us whether it was clear and what you plan to do next. This is optional. We
+                save your choices without your account, your question or the answer, so they can&apos;t be linked to you.
+                If you add a comment, we delete it after 3 months.
+              </p>
             </>
           ),
         },
@@ -104,6 +116,22 @@ export default function PrivacyPage() {
               check-in (for example the areas explored and options chosen), and only when you tick the sharing box for
               it. Raw screening answers and private notes are never shared. You can unlink at any time in your
               account.
+            </p>
+          ),
+        },
+        {
+          id: "organisations",
+          heading: "Sharing with your school or clinic",
+          body: (
+            <p>
+              If you belong to an organisation on NeuRafiki, it can&apos;t see your screenings. Where group reports are
+              switched on for a school or clinic, you can choose, one screening at a time, to add a summary to its
+              group totals: only the area and whether the indication was low, moderate or high. The organisation sees
+              rounded totals, and only for an area that at least 10 people have shared. The totals are updated at
+              most once a month, and only when the number of people sharing has changed by at least 5, so that no
+              one can be picked out by comparing two reports. It never sees your name, your answers, your scores or
+              whether you shared, and it has agreed not to require sharing or ask whether you did. You can stop sharing at any time in your
+              account. Sharing also ends when you leave the organisation, and after 12 months.
             </p>
           ),
         },
@@ -142,6 +170,10 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Sentry:</strong> error reports, so we can find and fix bugs.
+                </li>
+                <li>
+                  <strong>Telegram:</strong> only if you link a Telegram chat, to carry the questions you send there and
+                  our answers.
                 </li>
                 <li>
                   <strong>WhoGoHost (Go54):</strong> email hosting, for sending reminders and forwarding contact messages.
@@ -228,7 +260,10 @@ export default function PrivacyPage() {
                 Delete your account and all its data yourself, at any time, from your{" "}
                 <Link href="/account">account page</Link>.
               </li>
-              <li>Ask for a copy of your data or a correction by emailing {email}.</li>
+              <li>
+                Download a copy of your data from your <Link href="/account">account page</Link>, or ask for a copy or
+                a correction by emailing {email}.
+              </li>
               <li>
                 If you&apos;re unhappy with how we handle your data, you can complain to the Nigeria Data Protection
                 Commission (<a href="https://ndpc.gov.ng">ndpc.gov.ng</a>) or to the data-protection authority where you
