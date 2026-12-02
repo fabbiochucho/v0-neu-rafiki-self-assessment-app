@@ -62,9 +62,10 @@ export async function createUser(prefix: string) {
   return { id: data.user.id, email }
 }
 
-function must<T>(res: { data: T | null; error: { message: string } | null }, what: string): NonNullable<T> {
+// ponytail: untyped rows; the client has no generated database types in this repo.
+function must(res: { data: unknown; error: { message: string } | null }, what: string): { id: string } {
   if (res.error || res.data === null) throw new Error(`${what} failed: ${res.error?.message ?? "no row"}`)
-  return res.data as NonNullable<T>
+  return res.data as { id: string }
 }
 
 /** One person to screen, owned by this account. */
