@@ -109,6 +109,8 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
         user_id: userId,
         full_name: formData.full_name.trim(),
         preferred_name: formData.preferred_name?.trim() || null,
+        // An empty date field is "", which the database rejects; age alone is enough.
+        date_of_birth: formData.date_of_birth || null,
       }
 
       if (isEditing && existingProfile?.id) {
