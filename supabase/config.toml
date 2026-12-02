@@ -1,0 +1,13 @@
+# Local Supabase stack for the end-to-end tests (.github/workflows/e2e.yml, or `supabase start`
+# on a machine with Docker). Never used by the live site.
+project_id = "neurafiki-e2e"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+
+[auth.email]
+# The tests sign up and sign in straight away.
+enable_confirmations = false
