@@ -26,7 +26,7 @@ const faqs = [
   {
     question: "Can I delete my data?",
     answer:
-      "Yes. You can revoke consent for a profile at any time, which stops further data collection for it. For full account or data deletion requests, use the contact page.",
+      "Yes. You can withdraw consent for a profile at any time, which stops further use of its data. To remove everything, use Delete your account on your Account page. You can also download a copy of your data there first.",
   },
   {
     question: "What conditions does NeuRafiki screen for?",
@@ -36,7 +36,7 @@ const faqs = [
   {
     question: "Can I track changes over time?",
     answer:
-      "Yes. You can schedule follow-up assessments (weekly, monthly, quarterly, or bi-annual) for a profile from your dashboard, and NeuRafiki will send a reminder email when one becomes due.",
+      "Yes, on the Premium plan. You can schedule follow-up screenings (weekly, monthly, quarterly or twice a year) for a profile, get a reminder email when one is due, and see how results change over time. See the Pricing page.",
   },
   {
     question: "What is the optional \"Alliance\" connection I see on some pages?",
