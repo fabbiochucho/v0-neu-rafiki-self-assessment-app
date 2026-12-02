@@ -11,13 +11,14 @@ export const FEATURES = {
   "ai.ask.handoff": "Ask a clinician (needs a clinical reviewer)",
   "assessment.start": "Starting a screening",
   check_ins: "Check-ins",
+  "org.reports": "Group reports for an organisation (set per organisation ID)",
 } as const
 export type FeatureKey = keyof typeof FEATURES
 /**
  * Switches that are OFF when they have no row or can't be read (fail closed): approved answers and the
  * clinician hand-off must never switch on by accident, e.g. if code ships before migration 031 is applied.
  */
-export const FEATURE_DEFAULT_OFF: ReadonlySet<FeatureKey> = new Set<FeatureKey>(["ai.ask", "ai.ask.handoff"])
+export const FEATURE_DEFAULT_OFF: ReadonlySet<FeatureKey> = new Set<FeatureKey>(["ai.ask", "ai.ask.handoff", "org.reports"])
 
 export const isFeatureKey = (k: unknown): k is FeatureKey => typeof k === "string" && k in FEATURES
 

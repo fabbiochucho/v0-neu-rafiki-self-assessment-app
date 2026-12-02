@@ -20,6 +20,7 @@ import { TelegramLink } from "@/components/account/telegram-link"
 import { telegramConfigured } from "@/lib/telegram/api"
 import { CODE_MINUTES } from "@/lib/telegram/bot"
 import { isEnabled } from "@/lib/features"
+import { OrgShareControl } from "@/components/assessment/org-share-control"
 
 function EntitlementList({ items }: { items: [string, boolean][] }) {
   return (
@@ -72,6 +73,26 @@ export default async function AccountPage() {
     )
   } catch {
     orgs = []
+  }
+  // Screening summaries this person shares with organisations (their own rows only, by RLS).
+  let shares: { assessmentId: string; orgId: string; orgName: string; sharedAt: string }[] = []
+  try {
+    const { data } = await supabase.from("organization_result_shares").select("assessment_id, organization_id, shared_at")
+    const unique = new Map((data ?? []).map((s) => [`${s.assessment_id}|${s.organization_id}`, s]))
+    if (unique.size) {
+      const { data: names } = await createServiceRoleClient()
+        .from("organizations")
+        .select("id, name")
+        .in("id", [...new Set([...unique.values()].map((s) => s.organization_id))])
+      shares = [...unique.values()].map((s) => ({
+        assessmentId: s.assessment_id,
+        orgId: s.organization_id,
+        orgName: names?.find((n) => n.id === s.organization_id)?.name ?? "an organisation",
+        sharedAt: s.shared_at,
+      }))
+    }
+  } catch {
+    shares = []
   }
   // newsletter_subscribers is service-role only (scripts/028); read just this person's row.
   let newsletterOn = false
@@ -187,6 +208,31 @@ export default async function AccountPage() {
           </Card>
         )}
 
+        {shares.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>What you share with organisations</CardTitle>
+              <CardDescription>
+                Summaries you chose to include in an organisation&apos;s group totals. The organisation can&apos;t see
+                your name or your results. Stopping removes you from its next monthly report.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {shares.map((s) => (
+                <div key={`${s.assessmentId}|${s.orgId}`} className="space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    <Link href={`/assessment/${s.assessmentId}/results`} className="underline">
+                      Screening
+                    </Link>{" "}
+                    shared on {new Date(s.sharedAt).toLocaleDateString("en-GB")}
+                  </p>
+                  <OrgShareControl assessmentId={s.assessmentId} orgId={s.orgId} orgName={s.orgName} shared />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader>
             <CardTitle>Newsletter</CardTitle>
@@ -212,6 +258,24 @@ export default async function AccountPage() {
             </CardContent>
           </Card>
         )}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Download your data</CardTitle>
+            <CardDescription>
+              A copy of everything we hold for your account in one file (JSON): profiles, screening answers and
+              results, follow-ups, check-ins, consents and payments. The file contains health information, so keep it
+              somewhere safe.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <a href="/api/account/export" download>
+                Download my data
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader>

@@ -127,7 +127,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
       router.push("/dashboard/profiles")
     } catch (error) {
       console.error("Error saving profile:", error)
-      setError(error instanceof Error ? error.message : "Failed to save profile")
+      setError((error as { message?: string } | null)?.message || "Failed to save profile")
     } finally {
       setIsLoading(false)
     }

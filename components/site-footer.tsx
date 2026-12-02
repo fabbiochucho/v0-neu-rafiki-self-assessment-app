@@ -6,6 +6,7 @@ import { BECOMECHANGE_URL, COPYRIGHT_HOLDER, LEGAL_BRAND, LEGAL_CONTACT_EMAIL } 
 const LINKS = [
   ["/about", "About"],
   ["/faq", "FAQ"],
+  ["/pricing", "Pricing"],
   ["/blog", "Blog"],
   ["/support/resources", "Support resources"],
   ["/contact", "Contact"],
