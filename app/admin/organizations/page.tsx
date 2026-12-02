@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Edit2, Trash2, Users } from "lucide-react"
+import { Edit2, Users } from "lucide-react"
 
 const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
 
@@ -66,7 +66,7 @@ export default function OrganizationsPage() {
         // RLS silently skips rows it won't let you change, so check the count.
         const { data, error } = await supabase
           .from("organizations")
-          .update({ name: formData.name, domain: formData.domain || null, max_profiles: formData.max_profiles })
+          .update({ name: formData.name, domain: formData.domain || null })
           .eq("id", editingId)
           .select("id")
         if (error) throw error
@@ -82,23 +82,6 @@ export default function OrganizationsPage() {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this organization?")) {
-      setError(null)
-      try {
-        // No DELETE policy exists on organizations, so RLS deletes nothing
-        // without erroring. Check the count and say so instead of failing silently.
-        const { data, error } = await supabase.from("organizations").delete().eq("id", id).select("id")
-        if (error) throw error
-        if (!data || data.length === 0) throw new Error("Organizations can't be deleted from here yet.")
-        mutate()
-      } catch (err) {
-        console.error("Error deleting organization:", err)
-        setError(err instanceof Error ? err.message : "Could not delete the organization.")
-      }
-    }
-  }
-
   const handleEdit = (org: Organization) => {
     setFormData({ name: org.name, domain: org.domain || "", max_profiles: org.max_profiles })
     setEditingId(org.id)
@@ -110,7 +93,7 @@ export default function OrganizationsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Organizations</h1>
-          <p className="text-muted-foreground">Manage institutional accounts and access</p>
+          <p className="text-muted-foreground">The organisations you run. New organisations are set up by the NeuRafiki team.</p>
         </div>
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogContent>
@@ -134,17 +117,6 @@ export default function OrganizationsPage() {
                   value={formData.domain}
                   onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
                   placeholder="e.g., school.edu"
-                />
-              </div>
-              <div>
-                <Label htmlFor="max_profiles">Max Profiles</Label>
-                <Input
-                  id="max_profiles"
-                  type="number"
-                  min={1}
-                  value={formData.max_profiles}
-                  onChange={(e) => setFormData({ ...formData, max_profiles: Number(e.target.value) || 1 })}
-                  required
                 />
               </div>
               <Button type="submit" className="w-full">
@@ -171,9 +143,6 @@ export default function OrganizationsPage() {
                   <Button size="sm" variant="ghost" onClick={() => handleEdit(org)} aria-label={`Edit ${org.name}`}>
                     <Edit2 className="h-4 w-4" />
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => handleDelete(org.id)} aria-label={`Delete ${org.name}`}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
                 </div>
               </CardTitle>
               {org.domain && <CardDescription>{org.domain}</CardDescription>}
@@ -182,7 +151,7 @@ export default function OrganizationsPage() {
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
                 <span>
-                  {org.member_count} {org.member_count === 1 ? "member" : "members"} · up to {org.max_profiles} profiles
+                  {org.member_count} {org.member_count === 1 ? "member" : "members"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
