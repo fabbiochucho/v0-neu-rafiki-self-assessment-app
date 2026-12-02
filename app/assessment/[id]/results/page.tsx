@@ -347,7 +347,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
                 </Button>
               </Link>
 
-              <Link href="/assessment/start">
+              <Link href="/dashboard/followups">
                 <Button variant="outline" className="w-full justify-start bg-transparent">
                   <TrendingUp className="h-4 w-4 mr-2" />
                   Schedule Follow-up Assessment

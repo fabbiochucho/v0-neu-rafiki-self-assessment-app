@@ -228,7 +228,8 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
           </div>
         )}
 
-        {/* Assessment Type */}
+        {/* Assessment Type: offered only once the bank holds follow-up questions (none yet), so nobody picks a type with nothing to answer. */}
+        {Object.keys(questionCounts).some((k) => k.endsWith("|true")) && (
         <div className="space-y-3">
           <Label>Assessment Type *</Label>
           <RadioGroup value={assessmentType} onValueChange={setAssessmentType}>
@@ -242,6 +243,7 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
             </div>
           </RadioGroup>
         </div>
+        )}
 
         {/* Informant */}
         {selectedProfile && (

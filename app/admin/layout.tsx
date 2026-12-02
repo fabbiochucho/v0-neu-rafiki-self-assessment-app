@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { ADMIN_PANEL_ROLES } from "@/lib/auth/roles"
 import { AdminSidebarNav } from "./admin-sidebar-nav"
+import { CreateFirstOrganization } from "./create-first-organization"
 
 export default async function AdminLayout({
   children,
@@ -30,8 +31,10 @@ export default async function AdminLayout({
     .in("role", ADMIN_PANEL_ROLES)
     .limit(1)
 
+  // Nobody could ever create a first organisation while this redirected away:
+  // offer that instead. The pages below still render only for admins.
   if (!adminMemberships || adminMemberships.length === 0) {
-    redirect("/")
+    return <CreateFirstOrganization />
   }
 
   return (

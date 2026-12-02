@@ -23,7 +23,7 @@ export default async function InstitutionalDashboardPage() {
     .single()
 
   if (!orgMember) {
-    redirect("/admin/organizations/new")
+    redirect("/admin/organizations")
   }
 
   // Get organization details
