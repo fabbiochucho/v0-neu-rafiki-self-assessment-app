@@ -1,3 +1,11 @@
+-- CLEANED UP (December 2026): removed the statements that could never apply: four columns on auth.users (Supabase
+-- does not let a project change that table), everything that needed the never-created
+-- assessment_questions table (including follow_up_responses, which 018 creates properly),
+-- and policies that filtered on profiles.user_id, a column that does not exist.
+-- They failed on every database, the live one included, so removing them changes nothing
+-- there. This file now applies to an empty database without an error, and CI checks that
+-- (.github/workflows/e2e.yml). The removed text is in git history.
+
 -- Expand database schema for institutional accounts and comprehensive assessment system
 -- Based on pasted-text-3 (institutional features) and pasted-text-4 (question breakdown)
 --
@@ -12,10 +20,6 @@
 -- live -- only the assessment_domains/assessment_questions block is dead.
 
 -- Add account types and organization support
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS account_type VARCHAR(20) DEFAULT 'individual' CHECK (account_type IN ('individual', 'organization'));
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS organization_name TEXT;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS organization_domain TEXT;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS subscription_tier VARCHAR(20) DEFAULT 'free' CHECK (subscription_tier IN ('free', 'premium'));
 
 -- Create organizations table for institutional management
 CREATE TABLE IF NOT EXISTS organizations (
@@ -88,17 +92,6 @@ CREATE TABLE IF NOT EXISTS follow_up_assessments (
 );
 
 -- Create follow-up responses table
-CREATE TABLE IF NOT EXISTS follow_up_responses (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    follow_up_assessment_id UUID REFERENCES follow_up_assessments(id) ON DELETE CASCADE,
-    question_id UUID REFERENCES assessment_questions(id) ON DELETE CASCADE,
-    response_value INTEGER NOT NULL,
-    baseline_response_value INTEGER,
-    change_score INTEGER,
-    notes TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    UNIQUE(follow_up_assessment_id, question_id)
-);
 
 -- Create bulk enrollment table for organizations
 CREATE TABLE IF NOT EXISTS bulk_enrollments (
@@ -127,8 +120,6 @@ ALTER TABLE assessments ADD COLUMN IF NOT EXISTS organization_id UUID REFERENCES
 CREATE INDEX IF NOT EXISTS idx_organizations_admin ON organizations(admin_user_id);
 CREATE INDEX IF NOT EXISTS idx_org_members_org ON organization_members(organization_id);
 CREATE INDEX IF NOT EXISTS idx_org_members_user ON organization_members(user_id);
-CREATE INDEX IF NOT EXISTS idx_questions_domain ON assessment_questions(domain_id);
-CREATE INDEX IF NOT EXISTS idx_questions_age_group ON assessment_questions(age_group);
 CREATE INDEX IF NOT EXISTS idx_follow_up_baseline ON follow_up_assessments(baseline_assessment_id);
 CREATE INDEX IF NOT EXISTS idx_follow_up_profile ON follow_up_assessments(profile_id);
 CREATE INDEX IF NOT EXISTS idx_profiles_org ON profiles(organization_id);
@@ -138,9 +129,7 @@ CREATE INDEX IF NOT EXISTS idx_assessments_org ON assessments(organization_id);
 ALTER TABLE organizations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE organization_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment_domains ENABLE ROW LEVEL SECURITY;
-ALTER TABLE assessment_questions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE follow_up_assessments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE follow_up_responses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bulk_enrollments ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for organizations
@@ -174,64 +163,12 @@ CREATE POLICY "Anyone can view assessment domains" ON assessment_domains
     FOR SELECT USING (true);
 
 -- RLS Policies for assessment questions (public read)
-CREATE POLICY "Anyone can view assessment questions" ON assessment_questions
-    FOR SELECT USING (true);
 
 -- RLS Policies for follow-up assessments
-CREATE POLICY "Users can view follow-ups for their profiles" ON follow_up_assessments
-    FOR SELECT USING (
-        profile_id IN (
-            SELECT id FROM profiles WHERE user_id = auth.uid()
-        ) OR
-        profile_id IN (
-            SELECT p.id FROM profiles p
-            JOIN organizations o ON p.organization_id = o.id
-            WHERE o.admin_user_id = auth.uid()
-        )
-    );
 
-CREATE POLICY "Users can manage follow-ups for their profiles" ON follow_up_assessments
-    FOR ALL USING (
-        profile_id IN (
-            SELECT id FROM profiles WHERE user_id = auth.uid()
-        ) OR
-        profile_id IN (
-            SELECT p.id FROM profiles p
-            JOIN organizations o ON p.organization_id = o.id
-            WHERE o.admin_user_id = auth.uid()
-        )
-    );
 
 -- RLS Policies for follow-up responses
-CREATE POLICY "Users can view follow-up responses for their assessments" ON follow_up_responses
-    FOR SELECT USING (
-        follow_up_assessment_id IN (
-            SELECT fa.id FROM follow_up_assessments fa
-            JOIN profiles p ON fa.profile_id = p.id
-            WHERE p.user_id = auth.uid()
-        ) OR
-        follow_up_assessment_id IN (
-            SELECT fa.id FROM follow_up_assessments fa
-            JOIN profiles p ON fa.profile_id = p.id
-            JOIN organizations o ON p.organization_id = o.id
-            WHERE o.admin_user_id = auth.uid()
-        )
-    );
 
-CREATE POLICY "Users can manage follow-up responses for their assessments" ON follow_up_responses
-    FOR ALL USING (
-        follow_up_assessment_id IN (
-            SELECT fa.id FROM follow_up_assessments fa
-            JOIN profiles p ON fa.profile_id = p.id
-            WHERE p.user_id = auth.uid()
-        ) OR
-        follow_up_assessment_id IN (
-            SELECT fa.id FROM follow_up_assessments fa
-            JOIN profiles p ON fa.profile_id = p.id
-            JOIN organizations o ON p.organization_id = o.id
-            WHERE o.admin_user_id = auth.uid()
-        )
-    );
 
 -- RLS Policies for bulk enrollments
 CREATE POLICY "Organization admins can view their bulk enrollments" ON bulk_enrollments
@@ -250,64 +187,14 @@ CREATE POLICY "Organization admins can manage their bulk enrollments" ON bulk_en
 
 -- Update existing RLS policies for profiles to include organization access
 DROP POLICY IF EXISTS "Users can view their own profiles" ON profiles;
-CREATE POLICY "Users can view their own profiles" ON profiles
-    FOR SELECT USING (
-        user_id = auth.uid() OR
-        organization_id IN (
-            SELECT id FROM organizations WHERE admin_user_id = auth.uid()
-        ) OR
-        assigned_to = auth.uid()
-    );
 
 DROP POLICY IF EXISTS "Users can update their own profiles" ON profiles;
-CREATE POLICY "Users can update their own profiles" ON profiles
-    FOR UPDATE USING (
-        user_id = auth.uid() OR
-        organization_id IN (
-            SELECT id FROM organizations WHERE admin_user_id = auth.uid()
-        ) OR
-        assigned_to = auth.uid()
-    );
 
 DROP POLICY IF EXISTS "Users can insert their own profiles" ON profiles;
-CREATE POLICY "Users can insert their own profiles" ON profiles
-    FOR INSERT WITH CHECK (
-        user_id = auth.uid() OR
-        organization_id IN (
-            SELECT id FROM organizations WHERE admin_user_id = auth.uid()
-        )
-    );
 
 -- Update existing RLS policies for assessments to include organization access
 DROP POLICY IF EXISTS "Users can view their own assessments" ON assessments;
-CREATE POLICY "Users can view their own assessments" ON assessments
-    FOR SELECT USING (
-        profile_id IN (
-            SELECT id FROM profiles WHERE user_id = auth.uid()
-        ) OR
-        organization_id IN (
-            SELECT id FROM organizations WHERE admin_user_id = auth.uid()
-        )
-    );
 
 DROP POLICY IF EXISTS "Users can update their own assessments" ON assessments;
-CREATE POLICY "Users can update their own assessments" ON assessments
-    FOR UPDATE USING (
-        profile_id IN (
-            SELECT id FROM profiles WHERE user_id = auth.uid()
-        ) OR
-        organization_id IN (
-            SELECT id FROM organizations WHERE admin_user_id = auth.uid()
-        )
-    );
 
 DROP POLICY IF EXISTS "Users can insert their own assessments" ON assessments;
-CREATE POLICY "Users can insert their own assessments" ON assessments
-    FOR INSERT WITH CHECK (
-        profile_id IN (
-            SELECT id FROM profiles WHERE user_id = auth.uid()
-        ) OR
-        organization_id IN (
-            SELECT id FROM organizations WHERE admin_user_id = auth.uid()
-        )
-    );
