@@ -228,7 +228,10 @@ export default function PrivacyPage() {
                 Delete your account and all its data yourself, at any time, from your{" "}
                 <Link href="/account">account page</Link>.
               </li>
-              <li>Ask for a copy of your data or a correction by emailing {email}.</li>
+              <li>
+                Download a copy of your data from your <Link href="/account">account page</Link>, or ask for a copy or
+                a correction by emailing {email}.
+              </li>
               <li>
                 If you&apos;re unhappy with how we handle your data, you can complain to the Nigeria Data Protection
                 Commission (<a href="https://ndpc.gov.ng">ndpc.gov.ng</a>) or to the data-protection authority where you

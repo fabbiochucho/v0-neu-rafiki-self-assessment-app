@@ -189,6 +189,24 @@ export default async function AccountPage() {
 
         <Card>
           <CardHeader>
+            <CardTitle>Download your data</CardTitle>
+            <CardDescription>
+              A copy of everything we hold for your account in one file (JSON): profiles, screening answers and
+              results, follow-ups, check-ins, consents and payments. The file contains health information, so keep it
+              somewhere safe.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <a href="/api/account/export" download>
+                Download my data
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Delete your account</CardTitle>
             <CardDescription>
               Permanently deletes your account and everything in it: profiles, screening answers and results,

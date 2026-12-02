@@ -98,6 +98,9 @@ export function AssessmentQuestions({
   })
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle")
   const [isCompleting, setIsCompleting] = useState(false)
+  // After the last question the person sees every answer and can change any of them before submitting.
+  const [reviewing, setReviewing] = useState(false)
+  const [fromReview, setFromReview] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [textSize, setTextSize] = useState<TextSize>("base")
   const [spacious, setSpacious] = useState(false)
@@ -133,7 +136,7 @@ export function AssessmentQuestions({
       return
     }
     focusRef.current?.focus()
-  }, [currentQuestionIndex, showIntro])
+  }, [currentQuestionIndex, showIntro, reviewing])
 
   const currentQuestion = questions[currentQuestionIndex]
   const answeredCount = questions.filter((q) => responses[q.id]).length
@@ -188,11 +191,19 @@ export function AssessmentQuestions({
       if (!retried) return
     }
 
-    if (!isLastQuestion) {
-      setCurrentQuestionIndex((prev) => prev + 1)
+    // From the last question, or after changing an answer picked on the review page, go to the review.
+    if (fromReview || isLastQuestion) {
+      setFromReview(false)
+      setReviewing(true)
       return
     }
+    setCurrentQuestionIndex((prev) => prev + 1)
+  }
 
+  const handleSubmit = async () => {
+    // A failed autosave has already put its message on screen; keep it.
+    if (!(await saveChain.current)) return
+    setError(null)
     try {
       setIsCompleting(true)
       const res = await fetch(`/api/assessments/${assessment.id}/complete`, { method: "POST" })
@@ -312,7 +323,70 @@ export function AssessmentQuestions({
           </p>
         </div>
 
-        {showIntro ? (
+        {reviewing ? (
+          <>
+            <Card className="mb-6">
+              <CardHeader>
+                <div ref={focusRef} tabIndex={-1} className="outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
+                  <CardTitle className="text-2xl">
+                    <h2>{tr("reviewTitle")}</h2>
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-muted-foreground">{tr("reviewIntro")}</p>
+                {sections.map((s) => (
+                  <section key={s.startIndex} aria-label={s.domain_name}>
+                    <h3 className="font-semibold mb-2">{s.domain_name}</h3>
+                    <ul className="divide-y rounded-lg border">
+                      {questions.slice(s.startIndex, s.startIndex + s.count).map((q, i) => {
+                        const n = s.startIndex + i + 1
+                        return (
+                          <li key={q.id} className="flex items-start justify-between gap-3 p-3">
+                            <div>
+                              <p lang={language !== "en" && q.translated === false ? "en" : undefined}>
+                                {n}. {q.question_text}
+                              </p>
+                              <p className={responses[q.id] ? "font-medium" : "font-medium text-destructive"}>
+                                {responses[q.id] ? optionLabel(language, responses[q.id]) : tr("notAnswered")}
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              aria-label={tr("changeAnswer", { n })}
+                              onClick={() => {
+                                // Don't show the area introduction again on the way to this question.
+                                setIntroducedSections((prev) => new Set(prev).add(sectionIndexFor(sections, n - 1)))
+                                setCurrentQuestionIndex(n - 1)
+                                setFromReview(true)
+                                setReviewing(false)
+                              }}
+                            >
+                              {tr("change")}
+                            </Button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </CardContent>
+            </Card>
+
+            {error && (
+              <div role="alert" className="mb-6 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+                {error}
+              </div>
+            )}
+
+            <Button onClick={handleSubmit} disabled={isCompleting || answeredCount < questions.length} className="w-full sm:w-auto">
+              <CheckCircle className="h-4 w-4 mr-2" aria-hidden="true" />
+              {isCompleting ? tr("completing") : tr("submitAnswers")}
+            </Button>
+          </>
+        ) : showIntro ? (
           <Card className="mb-6">
             <CardHeader>
               <div ref={focusRef} tabIndex={-1} className="outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
@@ -402,15 +476,8 @@ export function AssessmentQuestions({
                 {tr("previous")}
               </Button>
               <Button onClick={handleNext} disabled={!responses[currentQuestion.id] || isCompleting}>
-                {isLastQuestion ? (
-                  isCompleting ? (
-                    tr("completing")
-                  ) : (
-                    <>
-                      <CheckCircle className="h-4 w-4 mr-2" aria-hidden="true" />
-                      {tr("finish")}
-                    </>
-                  )
+                {isLastQuestion || fromReview ? (
+                  tr("reviewAnswers")
                 ) : (
                   <>
                     {tr("next")}

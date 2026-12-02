@@ -91,6 +91,16 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         moderate: "Implement sensory accommodations in daily routines and environments.",
         low: "Continue supporting sensory preferences with environmental modifications as needed.",
       },
+      "Dyspraxia/Motor Coordination": {
+        high: "Consider an assessment by an occupational therapist or physiotherapist with experience in motor coordination.",
+        moderate: "Break physical tasks into small steps, allow extra time for writing and self-care, and watch how coordination develops.",
+        low: "Keep encouraging everyday movement, play and practical tasks, and note any changes over time.",
+      },
+      "Executive Function": {
+        high: "Consider an evaluation by a psychologist or paediatrician, and ask the school or workplace about support with planning and organisation.",
+        moderate: "Use routines, checklists and visual reminders, and break larger tasks into smaller steps.",
+        low: "Continue with the routines and planning habits that already work, and note any changes over time.",
+      },
     }
 
     return (
