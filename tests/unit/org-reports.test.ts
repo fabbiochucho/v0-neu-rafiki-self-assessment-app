@@ -52,3 +52,37 @@ describe("helpers", () => {
     expect(shareConsentText("Hope School", false)).toContain("Hope School")
   })
 })
+
+describe("settle (no month-to-month comparison)", () => {
+  const c = (low: number, high = 0, domain_name = "ADHD") => ({ domain_name, low, moderate: 0, high })
+
+  it("keeps the numbers on show when fewer than MIN_CHANGE people joined, even if the newcomer is the only high", async () => {
+    const { settle, toSnapshot, MIN_CHANGE } = await import("@/lib/org-reports")
+    const shown = [c(12)]
+    const kept = settle([c(12, 1)], shown)
+    expect(kept).toEqual(shown)
+    expect(toSnapshot(kept)).toEqual(toSnapshot(shown))
+    expect(settle([c(12, MIN_CHANGE - 1)], shown)).toEqual(shown)
+  })
+
+  it("shows new numbers once MIN_CHANGE people joined or left", async () => {
+    const { settle, MIN_CHANGE } = await import("@/lib/org-reports")
+    expect(settle([c(12 + MIN_CHANGE)], [c(12)])).toEqual([c(12 + MIN_CHANGE)])
+    expect(settle([c(20 - MIN_CHANGE)], [c(20)])).toEqual([c(20 - MIN_CHANGE)])
+  })
+
+  it("drops an area at once when it falls below the minimum, and shows a new area in full", async () => {
+    const { settle, MIN_PEOPLE } = await import("@/lib/org-reports")
+    expect(settle([c(MIN_PEOPLE - 1)], [c(MIN_PEOPLE)])).toEqual([])
+    expect(settle([c(MIN_PEOPLE)], [])).toEqual([c(MIN_PEOPLE)])
+  })
+})
+
+describe("report terms", () => {
+  it("reports stay off until the admin has accepted the terms", async () => {
+    const { reportsOn } = await import("@/lib/org-reports")
+    // No acceptance: false without ever reaching the feature switch (which would need a database).
+    expect(await reportsOn({ id: "o", org_type: "school", reports_terms_accepted_at: null })).toBe(false)
+    expect(await reportsOn({ id: "o", org_type: "school" })).toBe(false)
+  })
+})

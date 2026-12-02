@@ -1,11 +1,53 @@
 import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
+import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceRoleClient } from "@/lib/supabase/service"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { MIN_PEOPLE, ROUND_TO, reportsOn } from "@/lib/org-reports"
+import {
+  MIN_CHANGE,
+  MIN_PEOPLE,
+  ORG_REPORT_TERMS,
+  ORG_REPORT_TERMS_VERSION,
+  REPORT_ORG_COLUMNS,
+  ROUND_TO,
+  reportsAllowed,
+  type ReportOrg,
+} from "@/lib/org-reports"
 
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Group reports | NeuRafiki" }
+
+/** An admin accepts the group report terms for their organisation. Recorded with who, when and which version. */
+async function acceptTerms(formData: FormData) {
+  "use server"
+  const orgId = String(formData.get("organization_id") ?? "")
+  if (formData.get("accept") !== "on") return
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return
+  // RLS: a person reads only their own membership rows, so this proves they administer it.
+  const { data: admin } = await supabase
+    .from("organization_members")
+    .select("id")
+    .eq("organization_id", orgId)
+    .eq("user_id", user.id)
+    .eq("role", "admin")
+    .maybeSingle()
+  if (!admin) return
+  await createServiceRoleClient()
+    .from("organizations")
+    .update({
+      reports_terms_accepted_at: new Date().toISOString(),
+      reports_terms_accepted_by: user.id,
+      reports_terms_version: ORG_REPORT_TERMS_VERSION,
+    })
+    .eq("id", orgId)
+    .is("reports_terms_accepted_at", null)
+  revalidatePath("/admin/reports")
+}
 
 /**
  * Group totals for the organisations this person administers. Only the monthly
@@ -28,8 +70,8 @@ export default async function OrgReportsPage() {
 
   // Names and type through the service role, after the admin check above (see app/admin/page.tsx).
   const { data: orgs } = orgIds.length
-    ? await createServiceRoleClient().from("organizations").select("id, name, org_type").in("id", orgIds).order("name")
-    : { data: [] as { id: string; name: string; org_type: string | null }[] }
+    ? await createServiceRoleClient().from("organizations").select(REPORT_ORG_COLUMNS).in("id", orgIds).order("name")
+    : { data: [] as (ReportOrg & { name: string })[] }
 
   // Snapshots through the person's own session: RLS returns only their organisations' totals.
   const { data: snapshots } = await supabase
@@ -42,7 +84,9 @@ export default async function OrgReportsPage() {
     (orgs ?? []).map(async (org) => {
       const mine = (snapshots ?? []).filter((s) => s.organization_id === org.id)
       const period = mine[0]?.period as string | undefined
-      return { org, on: await reportsOn(org), period, rows: mine.filter((s) => s.period === period) }
+      const allowed = await reportsAllowed(org)
+      const on = allowed && !!org.reports_terms_accepted_at
+      return { org, allowed, on, period, rows: mine.filter((s) => s.period === period) }
     }),
   )
 
@@ -57,20 +101,43 @@ export default async function OrgReportsPage() {
         </p>
       </div>
 
-      {sections.map(({ org, on, period, rows }) => (
+      {sections.map(({ org, allowed, on, period, rows }) => (
         <Card key={org.id}>
           <CardHeader>
             <CardTitle>
               <h2>{org.name}</h2>
             </CardTitle>
             <CardDescription>
-              {!on
+              {!allowed
                 ? "Group reports aren't switched on for this organisation. They are available to schools and clinics; ask the NeuRafiki team."
-                : period
-                  ? `Totals taken on ${new Date(`${period}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Updated on the 1st of each month.`
+                : !on
+                  ? "Before members can share and totals can be made, accept the terms below for your organisation."
+                  : period
+                  ? `Totals taken on ${new Date(`${period}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Checked on the 1st of each month.`
                   : "No report yet. The first one is made on the 1st of next month."}
             </CardDescription>
           </CardHeader>
+          {allowed && !on && (
+            <CardContent>
+              <form action={acceptTerms} className="space-y-4">
+                <input type="hidden" name="organization_id" value={org.id} />
+                <ul className="list-disc space-y-2 pl-5 text-sm">
+                  {ORG_REPORT_TERMS.map((term) => (
+                    <li key={term}>{term}</li>
+                  ))}
+                </ul>
+                <div className="flex items-start gap-2">
+                  <input id={`accept-${org.id}`} name="accept" type="checkbox" required className="mt-1 h-4 w-4" />
+                  <label htmlFor={`accept-${org.id}`} className="text-sm">
+                    I accept these terms on behalf of {org.name}.
+                  </label>
+                </div>
+                <Button type="submit" size="sm">
+                  Accept terms
+                </Button>
+              </form>
+            </CardContent>
+          )}
           {on && (
             <CardContent className="space-y-4">
               {rows.length > 0 ? (
@@ -107,7 +174,8 @@ export default async function OrgReportsPage() {
               <p className="text-sm text-muted-foreground">
                 An area appears only when at least {MIN_PEOPLE} people have shared it. Every number is rounded to the
                 nearest {ROUND_TO}, so the columns may not add up. Each person counts once per area, by their latest
-                shared screening.
+                shared screening. An area&apos;s numbers change only when the number of people sharing has moved by
+                at least {MIN_CHANGE}, so two reports can&apos;t be compared to pick someone out.
               </p>
             </CardContent>
           )}

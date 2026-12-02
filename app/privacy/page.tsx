@@ -127,8 +127,10 @@ export default function PrivacyPage() {
               If you belong to an organisation on NeuRafiki, it can&apos;t see your screenings. Where group reports are
               switched on for a school or clinic, you can choose, one screening at a time, to add a summary to its
               group totals: only the area and whether the indication was low, moderate or high. The organisation sees
-              rounded totals once a month, and only for an area that at least 10 people have shared. It never sees
-              your name, your answers, your scores or whether you shared. You can stop sharing at any time in your
+              rounded totals, and only for an area that at least 10 people have shared. The totals are updated at
+              most once a month, and only when the number of people sharing has changed by at least 5, so that no
+              one can be picked out by comparing two reports. It never sees your name, your answers, your scores or
+              whether you shared, and it has agreed not to require sharing or ask whether you did. You can stop sharing at any time in your
               account. Sharing also ends when you leave the organisation, and after 12 months.
             </p>
           ),

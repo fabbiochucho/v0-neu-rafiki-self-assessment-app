@@ -238,7 +238,10 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
           <Card className="mb-8">
             <CardHeader>
               <CardTitle>Share with your organisation</CardTitle>
-              <CardDescription>Optional. Nothing is shared unless you tick the box and choose Share.</CardDescription>
+              <CardDescription>
+                Optional. Nothing is shared unless you tick the box and choose Share. Your organisation can&apos;t see
+                whether you shared, and has agreed not to ask you to share or to show that you did.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {shareOrgs.map((o) => (
