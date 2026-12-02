@@ -1,9 +1,27 @@
 # NeuRafiki - Comprehensive Product Requirements Document (PRD)
 
-**Version**: 2.0  
+**Version**: 2.1  
 **Date**: January 19, 2026  
 **Status**: Active Development  
-**Last Updated**: Comprehensive Review Phase
+**Last Updated**: 2 December 2026 (decisions below; sections 5, 7 and 8 brought in line with what is built)
+
+---
+
+## 0. DECISIONS AND CURRENT STATE (2 December 2026)
+
+Where this section and an older part of the document disagree, this section wins.
+
+| Topic | Decision | Still open |
+|---|---|---|
+| Risk bands | Low under 40%, moderate 40-69%, high 70% and above (`lib/assessment/scoring.ts`). The earlier 33/67 split is dropped: changing it now would change results people already hold. | A clinical reviewer should confirm the bands. |
+| Data retention | Data is kept while the account is open and deleted with the account. Questions to a clinician are deleted after 3 months; shares with an organisation after 12 months. There is no fixed 2-year or 7-year period. | How long backups are kept (`docs/BACKUP_AND_RECOVERY.md`). |
+| Account deletion | A person asks through the contact page; staff delete the account, and it is purged for good 30 days later unless restored. | Self-service deletion is not built. |
+| Resource directory | Lives in ANDA, the sibling app. NeuRafiki shows ANDA's directory when connected and a short verified list otherwise. Ratings, reviews, booking and community content are not NeuRafiki features. | |
+| Pricing | Free: full screening, results, PDF report, up to 5 profiles. Premium (US$4.99 for one month, never renews automatically): follow-up schedules and reminders, progress over time. Public page: `/pricing`. | Whether the PDF report or extra profiles should become Premium. |
+| Organisations | Created by NeuRafiki staff only. An organisation admin manages members and bulk enrolment and never sees an individual's results. Schools and clinics can get opt-in group totals (at least 10 people, rounded to 5, monthly). Educator, supervisor and analyst roles, cohorts, batch codes and per-student result access are not planned. | Impact assessment and DPO review before group reports are switched on. |
+| Reminders | Email only. No SMS. | |
+| Languages | English. French and Portuguese screening questions appear only after human review. | Reviewed translations. |
+| Backups | Plan drafted in `docs/BACKUP_AND_RECOVERY.md`. | Not yet tested. |
 
 ---
 
@@ -328,9 +346,9 @@ Success Metrics:
 **Scoring Logic**:
 \`\`\`
 Risk Calculation:
-- Low Risk: 0-33% of domain indicators present
-- Moderate Risk: 34-66% of domain indicators present
-- High Risk: 67%+ of domain indicators present
+- Low: under 40% of the area's possible score
+- Moderate: 40-69%
+- High: 70% and above
 
 Indicators by Domain:
 - ASD: Social communication + repetitive behaviors
@@ -357,6 +375,8 @@ Indicators by Domain:
 - Analytics tracking (privacy-compliant)
 
 #### Feature 5: Resource Directory
+**Moved to ANDA (see section 0).** The list below is kept as the original brief.
+
 **Acceptance Criteria**:
 - [ ] Searchable database of support services
 - [ ] Filters: service type, location, language, cost
@@ -393,6 +413,8 @@ Indicators by Domain:
 - Visualization library (Recharts)
 
 #### Feature 7: Institutional Features
+**Narrowed (see section 0):** staff-created organisations, members, bulk enrolment and opt-in group totals. No individual result access.
+
 **Acceptance Criteria**:
 - [ ] Organization account creation
 - [ ] Member invitations with role assignment
@@ -493,28 +515,30 @@ Dashboard → [Manage Profiles] / [View History] / [Track Progress]
 ### 7.1 Technology Stack
 
 #### Frontend
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 15 (App Router), React 19
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **Components**: shadcn/ui
-- **State Management**: React Hooks + Zustand (for complex state)
+- **State Management**: React Hooks
 - **Charts**: Recharts
-- **Forms**: React Hook Form + Zod
+- **Validation**: Zod
 
 #### Backend
 - **API**: Next.js Route Handlers
 - **Database**: PostgreSQL (Supabase)
 - **Auth**: Supabase Auth
-- **File Storage**: Vercel Blob (for PDFs)
-- **Job Queue**: Bull (for reminders)
+- **PDFs**: made on request with @react-pdf/renderer; not stored
+- **Scheduled jobs**: Vercel cron (reminders, clean-up, monthly group totals)
+- **Payments**: Flutterwave (one month at a time, no automatic renewal)
 
 #### Infrastructure
 - **Hosting**: Vercel
 - **CDN**: Vercel Edge Network
 - **Monitoring**: Sentry
-- **Analytics**: Mixpanel (privacy-compliant)
-- **Email**: SendGrid
-- **SMS**: Twilio
+- **Monitoring**: Sentry without session replay
+- **Analytics**: Vercel Analytics, page paths only
+- **Email**: SMTP
+- **SMS**: none
 
 ### 7.2 Database Schema
 
@@ -590,10 +614,11 @@ Dashboard → [Manage Profiles] / [View History] / [Track Progress]
 - Backups encrypted
 
 ### 8.3 Data Retention
-- User request data: 7 years
-- Assessment data: Per user preference (default 2 years)
-- Deleted account data: Purged within 30 days
-- Backup data: 90-day retention policy
+- Account, profiles, screenings and results: kept while the account is open
+- Deleted account data: purged 30 days after deletion
+- Questions to a clinician: 3 months
+- Summaries shared with an organisation: 12 months, or until the person stops sharing or leaves
+- Backups: see `docs/BACKUP_AND_RECOVERY.md` (period to be confirmed)
 
 ### 8.4 Research & Anonymization
 - Aggregated data available for research (with consent)

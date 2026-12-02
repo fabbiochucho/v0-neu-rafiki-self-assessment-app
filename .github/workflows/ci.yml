@@ -14,18 +14,16 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     env:
-      # Real credentials, pulled from this repo's GitHub Actions secrets
-      # (Settings > Secrets and variables > Actions) -- the actual production
-      # Supabase project, encryption key, and federation values. CI only runs
-      # typecheck/build/unit tests (no e2e, no live network calls), but treat
-      # this workflow file with the same care as production config since
-      # real secrets flow through it.
+      # No production secret is needed here: CI only type-checks, builds and
+      # runs unit tests, with no calls to the database. The service role key
+      # and the encryption key are placeholders so that code run by a pull
+      # request can never read the real ones.
       # Dependabot PRs don't receive Actions secrets; fall back to the public
       # (browser-shipped) Supabase URL and anon key so they can still build.
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://eyouboihrzqtmvkbmais.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5b3Vib2locnpxdG12a2JtYWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzODgzMTgsImV4cCI6MjA5ODk2NDMxOH0.kOJ4rImowqJGAYb5fuNjkHSrJhz_i3d8eyBmj4ONNY8' }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      ASSESSMENT_ENCRYPTION_KEY: ${{ secrets.ASSESSMENT_ENCRYPTION_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-not-a-real-key
+      ASSESSMENT_ENCRYPTION_KEY: ci-placeholder-not-a-real-key
       # Phase 1 federation (optional feature). The federation keypair here is
       # a CI-only pair, deliberately separate from the real production
       # keypair in Vercel, to limit blast radius if these CI secrets ever
