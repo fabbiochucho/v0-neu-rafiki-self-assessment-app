@@ -5,7 +5,7 @@ import { signUp, logIn, uniqueEmail } from "./helpers"
 // create a profile, start an assessment (with the required per-profile
 // assessment_data consent), answer every question, and land on the results
 // page. This requires a live Supabase project with the question bank seeded
-// (scripts/005-007) and email confirmation disabled -- see
+// (scripts/013-014) and email confirmation disabled -- see
 // playwright.config.ts for the full list of prerequisites.
 test("sign up with consent, complete an assessment, and see results", async ({ page }) => {
   test.setTimeout(300_000) // one area can be 60 questions

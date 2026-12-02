@@ -1,3 +1,8 @@
+-- CLEANED UP (December 2026): removed the policies on assessment_followup_responses, a table that was never made (see 008).
+-- They failed on every database, the live one included, so removing them changes nothing
+-- there. This file now applies to an empty database without an error, and CI checks that
+-- (.github/workflows/e2e.yml). The removed text is in git history.
+
 -- The follow-up scheduling feature added in 008 was wired to the wrong
 -- table throughout: assessment_followup_schedules.profile_id references
 -- profiles(id) (the one-per-account table), but every other assessment
@@ -13,8 +18,6 @@
 -- Drop the mis-scoped RLS policies from 008.
 DROP POLICY IF EXISTS "Users can view their own follow-up schedules" ON assessment_followup_schedules;
 DROP POLICY IF EXISTS "Users can create follow-up schedules for their profiles" ON assessment_followup_schedules;
-DROP POLICY IF EXISTS "Users can view their own follow-up responses" ON assessment_followup_responses;
-DROP POLICY IF EXISTS "Users can create follow-up responses" ON assessment_followup_responses;
 DROP POLICY IF EXISTS "Users can view their own follow-up results" ON assessment_followup_results;
 
 -- Re-point profile_id at user_profiles(id), matching assessments/appointments.
@@ -44,24 +47,6 @@ CREATE POLICY "followup_schedules_update_own" ON assessment_followup_schedules F
   )
 );
 
-CREATE POLICY "followup_responses_select_own" ON assessment_followup_responses FOR SELECT USING (
-  schedule_id IN (
-    SELECT id FROM assessment_followup_schedules
-    WHERE profile_id IN (
-      SELECT id FROM public.user_profiles
-      WHERE user_id IN (SELECT id FROM public.profiles WHERE auth.uid() = id)
-    )
-  )
-);
-CREATE POLICY "followup_responses_insert_own" ON assessment_followup_responses FOR INSERT WITH CHECK (
-  schedule_id IN (
-    SELECT id FROM assessment_followup_schedules
-    WHERE profile_id IN (
-      SELECT id FROM public.user_profiles
-      WHERE user_id IN (SELECT id FROM public.profiles WHERE auth.uid() = id)
-    )
-  )
-);
 
 CREATE POLICY "followup_results_select_own" ON assessment_followup_results FOR SELECT USING (
   schedule_id IN (

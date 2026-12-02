@@ -1,3 +1,10 @@
+-- CLEANED UP (December 2026): removed assessment_followup_responses (it pointed at the never-created
+-- assessment_questions table, so it was never made) and the policies that filtered on
+-- profiles.user_id, a column that does not exist. 016 adds the working policies.
+-- They failed on every database, the live one included, so removing them changes nothing
+-- there. This file now applies to an empty database without an error, and CI checks that
+-- (.github/workflows/e2e.yml). The removed text is in git history.
+
 -- Add follow-up assessment scheduling tables and logic
 
 -- Create follow-up assessment schedules
@@ -15,16 +22,6 @@ CREATE TABLE IF NOT EXISTS assessment_followup_schedules (
 );
 
 -- Create follow-up assessment responses
-CREATE TABLE IF NOT EXISTS assessment_followup_responses (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  schedule_id UUID REFERENCES assessment_followup_schedules(id) ON DELETE CASCADE,
-  domain_id UUID REFERENCES assessment_domains(id),
-  question_id UUID REFERENCES assessment_questions(id),
-  response_value INTEGER,
-  response_notes TEXT,
-  change_category VARCHAR(50), -- 'improvement', 'decline', 'no_change'
-  created_at TIMESTAMP DEFAULT NOW()
-);
 
 -- Create follow-up results tracking
 CREATE TABLE IF NOT EXISTS assessment_followup_results (
@@ -53,36 +50,11 @@ CREATE INDEX idx_followup_results_schedule_id ON assessment_followup_results(sch
 
 -- Enable RLS for follow-up tables
 ALTER TABLE assessment_followup_schedules ENABLE ROW LEVEL SECURITY;
-ALTER TABLE assessment_followup_responses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment_followup_results ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for follow-up schedules
-CREATE POLICY "Users can view their own follow-up schedules"
-  ON assessment_followup_schedules FOR SELECT
-  USING (profile_id IN (SELECT id FROM profiles WHERE user_id = auth.uid()));
 
-CREATE POLICY "Users can create follow-up schedules for their profiles"
-  ON assessment_followup_schedules FOR INSERT
-  WITH CHECK (profile_id IN (SELECT id FROM profiles WHERE user_id = auth.uid()));
 
 -- Similar policies for follow-up responses and results
-CREATE POLICY "Users can view their own follow-up responses"
-  ON assessment_followup_responses FOR SELECT
-  USING (schedule_id IN (
-    SELECT id FROM assessment_followup_schedules 
-    WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = auth.uid())
-  ));
 
-CREATE POLICY "Users can create follow-up responses"
-  ON assessment_followup_responses FOR INSERT
-  WITH CHECK (schedule_id IN (
-    SELECT id FROM assessment_followup_schedules 
-    WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = auth.uid())
-  ));
 
-CREATE POLICY "Users can view their own follow-up results"
-  ON assessment_followup_results FOR SELECT
-  USING (schedule_id IN (
-    SELECT id FROM assessment_followup_schedules 
-    WHERE profile_id IN (SELECT id FROM profiles WHERE user_id = auth.uid())
-  ));
