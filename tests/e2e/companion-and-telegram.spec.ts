@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto"
 import { test, expect } from "@playwright/test"
-import { createUser, db, logIn } from "./helpers"
+import { createUser, db, logIn, seedScreening } from "./helpers"
 
 // The AI provider is replaced by tests/e2e/fake-ai.mjs, so this checks what NeuRafiki does
 // around the model (sign-in, limits, the crisis and diagnosis safety nets), not the model.
-test("AI companion: sign-in, pacing, crisis reply and the no-diagnosis check", async ({ page, request }) => {
+test("AI companion: consent first, then pacing, crisis reply and the no-diagnosis check", async ({ page, request }) => {
   const ask = (text: string, extra: object = {}) =>
     page.request.post("/api/companion", { data: { mode: "before", messages: [{ role: "user", content: text }], ...extra } })
 
@@ -12,12 +12,34 @@ test("AI companion: sign-in, pacing, crisis reply and the no-diagnosis check", a
 
   const user = await createUser("e2e-companion")
   await logIn(page, user.email)
+  const lastSent = async () => JSON.stringify(await (await request.get("http://127.0.0.1:4010/last")).json())
+  const consents = async () =>
+    (await db().from("consents").select("revoked_at").eq("user_id", user.id).eq("consent_type", "ai_companion")).data ?? []
+
+  // Before agreeing: nothing reaches the provider. A crisis message still gets the helpline reply.
+  const marker = `e2e-unconsented-${Date.now()}`
+  const refused = await ask(marker)
+  expect(refused.status()).toBe(403)
+  expect(await lastSent()).not.toContain(marker)
+  expect((await (await ask("I want to die")).json()).crisis).toBe(true)
+
+  // The companion shows what will be sent and to whom, and opens only after "I agree".
+  await page.goto("/assessment/start")
+  await page.getByRole("button", { name: "Ask the companion" }).click()
+  await expect(page.getByRole("heading", { name: "Before you use the companion" })).toBeVisible()
+  await expect(page.getByText(/What you type is sent to/)).toBeVisible()
+  await expect(page.getByLabel("Your question for the companion")).toHaveCount(0)
+  expect(await consents()).toHaveLength(0)
+  await page.getByRole("button", { name: "I agree" }).click()
+  await expect(page.getByLabel("Your question for the companion")).toBeVisible()
+  await expect(page.getByText(/You.re chatting with an AI, not a person/)).toBeVisible()
+  expect(await consents()).toHaveLength(1)
 
   const first = await ask("What is a screening?")
   expect(first.status()).toBe(200)
   expect((await first.json()).reply).toBe("E2E fake reply: screening is not diagnosis.")
   // Only the question and the fixed instructions went to the provider: nothing about the account.
-  const sent = JSON.stringify(await (await request.get("http://127.0.0.1:4010/last")).json())
+  const sent = await lastSent()
   expect(sent).toContain("What is a screening?")
   expect(sent).not.toContain(user.email)
   expect(sent).not.toContain(user.id)
@@ -39,6 +61,23 @@ test("AI companion: sign-in, pacing, crisis reply and the no-diagnosis check", a
   // Results of a screening that isn't yours can't be brought into the conversation.
   const other = await ask("Explain my results", { mode: "after", assessment_id: "00000000-0000-4000-8000-000000000000" })
   expect(other.status()).toBe(404)
+
+  // Your own results: the provider is told the level and never the score or percentage.
+  const { assessmentId } = await seedScreening(user.id, "high") // 80 of 100, 80%
+  await page.waitForTimeout(3500)
+  const mine = await ask("Explain my results", { mode: "after", assessment_id: assessmentId })
+  expect(mine.status()).toBe(200)
+  const context = await lastSent()
+  expect(context).toContain("ADHD: high indication")
+  expect(context).not.toMatch(/b80b|%/)
+
+  // Withdrawing on the Account page closes the companion again; the record is kept.
+  await page.goto("/account")
+  await page.getByRole("button", { name: "Withdraw consent" }).click()
+  await expect(page.getByText("You haven't agreed to use the AI companion")).toBeVisible()
+  await page.waitForTimeout(3500)
+  expect((await ask("Am I still in?")).status()).toBe(403)
+  expect((await consents()).map((c) => !!c.revoked_at)).toEqual([true])
 })
 
 // Telegram's servers aren't called (no bot token in tests), so this checks the webhook's own

@@ -17,6 +17,8 @@ import { otherMembers } from "@/lib/organizations"
 import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
 import { NewsletterToggle } from "@/components/account/newsletter-toggle"
 import { TelegramLink } from "@/components/account/telegram-link"
+import { CompanionConsent } from "@/components/account/companion-consent"
+import { hasCompanionConsent } from "@/lib/companion/consent"
 import { telegramConfigured } from "@/lib/telegram/api"
 import { CODE_MINUTES } from "@/lib/telegram/bot"
 import { isEnabled } from "@/lib/features"
@@ -242,6 +244,20 @@ export default async function AccountPage() {
             <NewsletterToggle on={newsletterOn} />
           </CardContent>
         </Card>
+
+        {ent.ai_companion && (
+          <Card>
+            <CardHeader>
+              <CardTitle>AI companion</CardTitle>
+              <CardDescription>
+                The companion is optional. What you type in it is sent to the AI provider named in our privacy policy.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CompanionConsent consented={await hasCompanionConsent(supabase, user.id)} />
+            </CardContent>
+          </Card>
+        )}
 
         {telegramOn && (
           <Card>

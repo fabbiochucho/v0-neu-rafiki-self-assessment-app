@@ -11,6 +11,7 @@ import { companionPath } from "@/lib/companion/path"
 import { respond } from "@/lib/ask/respond"
 import { isLang } from "@/lib/ask/core"
 import { askSettings } from "@/lib/ask/settings"
+import { hasCompanionConsent } from "@/lib/companion/consent"
 
 const MAX_TURNS = 12
 const MAX_USER_CHARS = 1000
@@ -74,6 +75,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ reply: CRISIS_REPLY, crisis: true, kind: "crisis", citations: [], canEscalate: false })
   }
 
+  // Nothing is sent to the AI provider until the person has agreed (asked before first use).
+  // After the crisis check on purpose: the helpline reply is fixed text and needs no provider.
+  if (!(await hasCompanionConsent(supabase, user.id))) {
+    return NextResponse.json({ error: "Please agree to the companion's terms first.", consent: true }, { status: 403 })
+  }
+
   let context: string | undefined
   if (mode === "during" && typeof body.question_id === "string") {
     const { data: q } = await supabase
@@ -96,12 +103,13 @@ export async function POST(request: NextRequest) {
     }
     const { data: results } = await supabase
       .from("assessment_results")
-      .select("domain_name, risk_level, percentage_score")
+      .select("domain_name, risk_level")
       .eq("assessment_id", assessment.id)
     context =
       "Validated screening results (calculated by NeuRafiki; do not change them):\n" +
       (results || [])
-        .map((r) => `- ${r.domain_name}: ${r.risk_level} indication (${Number(r.percentage_score).toFixed(0)}% of the maximum score)`)
+        // The level only: the provider never gets a score or a percentage (see the consent text).
+        .map((r) => `- ${r.domain_name}: ${r.risk_level} indication`)
         .join("\n")
   }
 
