@@ -2,8 +2,9 @@
 // Order: crisis check, medicine check, approved answer, then (companion only) a labelled general reply.
 // Every answer ends with the diagnosis pointer; with no answer, people are pointed to qualified professionals.
 import { generate, type ChatTurn } from "@/lib/ai"
-import { CRISIS_REPLY, DIAGNOSTIC_FALLBACK, containsDiagnosticClaim, isCrisisMessage } from "@/lib/companion/safety"
-import { DIAGNOSIS_POINTER, REFUSED_REPLY, isMedicationQuestion, noAnswerText, type Lang, type Reply } from "@/lib/ask/core"
+import { DIAGNOSTIC_FALLBACK, containsDiagnosticClaim, isCrisisMessage } from "@/lib/companion/safety"
+import { isMedicationQuestion, type Lang, type Reply } from "@/lib/ask/core"
+import { askText, noAnswerIn } from "@/lib/ask/i18n"
 import { askApproved } from "@/lib/ask/answer"
 
 export interface RespondDeps { askApproved: typeof askApproved; generate: typeof generate }
@@ -17,21 +18,22 @@ export interface RespondOptions {
   directoryUrl: string | null
 }
 
-const withPointer = (text: string) => `${text}\n\n${DIAGNOSIS_POINTER}`
-
 export async function respond(
   question: string,
   language: Lang,
   opts: RespondOptions,
   deps: RespondDeps = { askApproved, generate },
 ): Promise<Reply> {
-  const noAnswer: Reply = { kind: "no_answer", text: noAnswerText(opts.handoff, opts.directoryUrl), citations: [], canEscalate: opts.handoff }
-  if (isCrisisMessage(question)) return { kind: "crisis", text: CRISIS_REPLY, citations: [], canEscalate: false }
+  // Fixed text is in the person's language once a native speaker has reviewed it (lib/ask/i18n.ts), English until then.
+  const t = askText(language)
+  const withPointer = (text: string) => `${text}\n\n${t.diagnosisPointer}`
+  const noAnswer: Reply = { kind: "no_answer", text: noAnswerIn(language, opts.handoff, opts.directoryUrl), citations: [], canEscalate: opts.handoff }
+  if (isCrisisMessage(question)) return { kind: "crisis", text: t.crisisReply, citations: [], canEscalate: false }
   if (isMedicationQuestion(question)) return noAnswer
 
   const o = await deps.askApproved(question, language, opts.context)
   if (o.status === "answered") return { kind: "approved", text: withPointer(o.answer), citations: o.citations, canEscalate: opts.handoff }
-  if (o.status === "refused") return { kind: "refused", text: REFUSED_REPLY, citations: [], canEscalate: false }
+  if (o.status === "refused") return { kind: "refused", text: t.refused, citations: [], canEscalate: false }
   if (o.status === "unavailable") return { kind: "unavailable", text: "", citations: [], canEscalate: opts.handoff, reason: o.reason }
   if (!opts.freeform) return noAnswer
 

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation"
+import { isEnabled } from "@/lib/features"
 import { createClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -106,7 +107,7 @@ export default async function AssessmentStartPage({ searchParams }: { searchPara
 
             {/* Information Sidebar */}
             <div className="space-y-6">
-              {isCompanionConfigured() && <Companion mode="before" />}
+              {isCompanionConfigured() && <Companion mode="before" askOn={await isEnabled("ai.ask", { userId: data.user.id })} />}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Assessment Domains</CardTitle>
