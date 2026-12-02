@@ -54,7 +54,23 @@ Status: draft, not yet tested. Lines marked **Owner to confirm** need a look at 
 
 ## If the encryption key leaks
 
-Re-issuing it means re-encrypting every answer and result. There is no script for that yet. Treat it as a data breach: tell the DPO first.
+Treat it as a data breach: tell the DPO first. Then replace the key. `scripts/041_rotate_encryption_key.sql` adds the two database functions used below; they can only be run with the service role (the Supabase SQL editor qualifies).
+
+1. Make a new key of at least 32 random characters and save it in the password manager **before** anything else. If the new key is lost after step 4, the data is unreadable.
+2. Take the site down in Vercel, so nobody saves an answer under the old key while you work.
+3. In the Supabase SQL editor, check the old key reads everything. Both numbers must be 0:
+   `select * from count_unreadable_with_key('<old key>');`
+4. Re-encrypt: `select * from rotate_assessment_encryption_key('<old key>', '<new key>');`
+   It returns how many answers and results it changed. If it reports an error, nothing was changed.
+5. Check the new key reads everything (both numbers 0): `select * from count_unreadable_with_key('<new key>');`
+6. In Vercel, set `ASSESSMENT_ENCRYPTION_KEY` to the new key, redeploy and bring the site back.
+7. Sign in and open a finished screening's results to confirm.
+
+Backups taken before step 4 can only be read with the old key. Keep the old key in the password manager, marked as retired, until those backups have expired.
+
+`count_unreadable_with_key` is also a quick way to finish a restore test: after restoring, both numbers should be 0 for the current key.
+
+Checked on a throwaway database with `tests/sql/rotate_key_check.sql`. Not yet run against a copy of production.
 
 ## Restoring after an account was deleted
 
