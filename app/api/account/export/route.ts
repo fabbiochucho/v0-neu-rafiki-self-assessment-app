@@ -27,7 +27,7 @@ export async function GET() {
   const assessments = await rows(supabase.from("assessments").select("*").in("profile_id", profileIds), "screenings")
   const assessmentIds = assessments.map((a) => a.id)
 
-  const [results, schedules, appointments, consents, checkIns, subscriptions, payments] = await Promise.all([
+  const [results, schedules, appointments, consents, checkIns, subscriptions, payments, orgShares] = await Promise.all([
     rows(
       supabase
         .from("assessment_results")
@@ -44,6 +44,7 @@ export async function GET() {
     ),
     rows(supabase.from("subscriptions").select("*").eq("user_id", user.id), "subscriptions"),
     rows(supabase.from("payment_transactions").select("*").eq("user_id", user.id), "payments"),
+    rows(supabase.from("organization_result_shares").select("*").eq("user_id", user.id), "organisation shares"),
   ])
 
   // Answers are encrypted at rest; decrypt them one by one, as the scoring route does.
@@ -93,6 +94,7 @@ export async function GET() {
     check_ins: checkIns,
     subscriptions,
     payments,
+    shared_with_organisations: orgShares,
   }
 
   return new NextResponse(JSON.stringify(body, null, 2), {
