@@ -72,9 +72,9 @@ test("a confirmed payment unlocks Premium for one month; a due reminder is email
 test("the contact form's message arrives by email", async ({ page }) => {
   const subject = `E2E contact ${Date.now()}`
   await page.goto("/contact")
-  await page.getByLabel("Name", { exact: true }).fill("Test Sender")
-  await page.getByLabel("Email", { exact: true }).fill("sender@example.com")
-  await page.getByLabel("Subject", { exact: true }).fill(subject)
+  await page.locator("#name").fill("Test Sender")
+  await page.locator("#email").fill("sender@example.com")
+  await page.locator("#subject").fill(subject)
   await page.locator("#message").fill("This is a message from the end-to-end test. Please ignore it.")
   await page.getByRole("button", { name: "Send Message" }).click()
   await expect(page.getByText("Message sent")).toBeVisible()
