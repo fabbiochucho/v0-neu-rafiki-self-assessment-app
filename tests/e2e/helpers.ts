@@ -18,7 +18,7 @@ export async function signUp(page: Page, email: string, password = TEST_PASSWORD
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password", { exact: true }).fill(password)
   await page.getByLabel("Confirm Password").fill(password)
-  await page.getByLabel(/I agree to the/).check()
+  await page.getByLabel(/agree to the/).check()
   await page.getByRole("button", { name: /Sign Up/ }).click()
 }
 
