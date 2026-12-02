@@ -233,6 +233,10 @@ export default function FollowupsPage() {
         <Link href="/dashboard/reports" className="underline">
           Reports
         </Link>
+        , and how they change is under{" "}
+        <Link href="/dashboard/progress" className="underline">
+          Progress over time
+        </Link>
         .
       </p>
     </div>
