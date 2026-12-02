@@ -1,5 +1,5 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer"
-import { TREND_TEXT, type CompletedScreening, type DomainProgress } from "@/lib/assessment/progress"
+import { changeText, type CompletedScreening, type DomainProgress } from "@/lib/assessment/progress"
 
 // The progress page (app/dashboard/progress) as a PDF: the same table and the
 // same change wording, rendered on the server like lib/pdf/results-report.tsx.
@@ -37,16 +37,13 @@ export function ProgressReportDocument({ data }: { data: ProgressReportData }) {
         {data.progress.map((d) => (
           <View key={d.domain} style={styles.row}>
             <Text>{d.domain}</Text>
-            <Text>
-              {d.trend && d.change !== null
-                ? `${TREND_TEXT[d.trend]} (${d.change > 0 ? "+" : ""}${d.change} points)`
-                : "Nothing to compare yet"}
-            </Text>
+            <Text>{changeText(d)}</Text>
           </View>
         ))}
         <Text style={{ ...styles.muted, marginTop: 6, fontSize: 9 }}>
-          Compared only with the last screening answered by the same kind of person. A change of less than 5 points is
-          shown as about the same.
+          Compared only with the last screening answered by the same kind of person and using the same age group&apos;s
+          questions. A small change is shown as about the same: less than 5 points, or less than two answers&apos; worth
+          in a short area.
         </Text>
 
         <Text style={styles.sectionTitle}>Scores at each screening</Text>
@@ -54,6 +51,7 @@ export function ProgressReportDocument({ data }: { data: ProgressReportData }) {
           <View key={s.id} style={styles.card} wrap={false}>
             <Text style={styles.cardTitle}>
               {s.date} · answered by {s.answeredBy}
+              {s.age_group ? ` · questions for ${s.age_group}` : ""}
             </Text>
             {s.results.map((r) => (
               <View key={r.domain_name} style={styles.row}>
