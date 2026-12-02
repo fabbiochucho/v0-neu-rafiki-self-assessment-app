@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import type { CompanionMode } from "@/lib/companion/prompts"
-import { labelFor, type Citation, type ReplyKind } from "@/lib/ask/core"
+import { LANGUAGES, type Citation, type ReplyKind } from "@/lib/ask/core"
+import { askText, isRtl, labelText } from "@/lib/ask/i18n"
 import { AskClinician } from "@/components/ask/ask-clinician"
 
 interface Turn {
@@ -15,6 +16,8 @@ interface Turn {
   canEscalate?: boolean
   /** The user message this reply answers, for "Ask a clinician". */
   question?: string
+  /** The language this reply was asked for, for lang and dir. */
+  language?: string
 }
 
 interface Props {
@@ -24,6 +27,8 @@ interface Props {
   questionId?: string
   /** Called when the person chooses to go back to the question (during mode). */
   onReturn?: () => void
+  /** Approved answers (ai.ask) are on for this person, so they can choose the answer's language. */
+  askOn?: boolean
 }
 
 const INTRO: Record<CompanionMode, string> = {
@@ -42,7 +47,10 @@ const IDLE_LABEL: Record<CompanionMode, string> = { before: "Ready", during: "Ch
  * also given as visible text. The conversation exists only in this
  * component's memory: nothing is saved, and it's gone when the page closes.
  */
-export function Companion({ mode, assessmentId, questionId, onReturn }: Props) {
+export function Companion({ mode, assessmentId, questionId, onReturn, askOn = false }: Props) {
+  // Wording help inside a screening ("during") stays in the screening's own language.
+  const canChooseLanguage = askOn && mode !== "during"
+  const [language, setLanguage] = useState("en")
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState<Turn[]>([])
   const [draft, setDraft] = useState("")
@@ -81,13 +89,14 @@ export function Companion({ mode, assessmentId, questionId, onReturn }: Props) {
           messages: next.map(({ role, content }) => ({ role, content })),
           assessment_id: assessmentId,
           question_id: questionId,
+          language: canChooseLanguage ? language : undefined,
         }),
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error || "The companion is unavailable right now")
       setTurns([
         ...next,
-        { role: "assistant", content: body.reply, kind: body.kind, citations: body.citations, canEscalate: body.canEscalate, question: text },
+        { role: "assistant", content: body.reply, kind: body.kind, citations: body.citations, canEscalate: body.canEscalate, question: text, language: canChooseLanguage ? language : undefined },
       ])
     } catch (err) {
       setTurns(turns) // drop the unanswered message so history stays alternating
@@ -121,17 +130,19 @@ export function Companion({ mode, assessmentId, questionId, onReturn }: Props) {
               <li
                 key={i}
                 className={`rounded-lg p-3 text-sm whitespace-pre-wrap ${t.role === "user" ? "bg-muted ml-8" : "bg-primary/5 mr-8"}`}
+                lang={t.language}
+                dir={t.language ? (isRtl(t.language) ? "rtl" : "ltr") : undefined}
               >
                 <span className="sr-only">{t.role === "user" ? "You said: " : "Companion said: "}</span>
-                {t.kind && t.kind !== "legacy" && t.kind !== "clarify" && labelFor({ kind: t.kind, citations: t.citations ?? [] }) && (
+                {t.kind && t.kind !== "legacy" && t.kind !== "clarify" && labelText({ kind: t.kind, citations: t.citations ?? [] }, t.language) && (
                   <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                    {labelFor({ kind: t.kind, citations: t.citations ?? [] })}
+                    {labelText({ kind: t.kind, citations: t.citations ?? [] }, t.language)}
                   </span>
                 )}
                 {t.content}
                 {!!t.citations?.length && (
                   <span className="mt-2 block text-xs text-muted-foreground">
-                    <span className="block font-medium">Sources</span>
+                    <span className="block font-medium">{askText(t.language).sources}</span>
                     {t.citations.map((c) => (
                       <span key={c.n} className="block">
                         [{c.n}]{" "}
@@ -147,7 +158,7 @@ export function Companion({ mode, assessmentId, questionId, onReturn }: Props) {
                     ))}
                   </span>
                 )}
-                {t.canEscalate && t.question && <AskClinician question={t.question} />}
+                {t.canEscalate && t.question && <AskClinician question={t.question} language={t.language} />}
               </li>
             ))}
           </ol>
@@ -176,6 +187,23 @@ export function Companion({ mode, assessmentId, questionId, onReturn }: Props) {
               }}
               placeholder={mode === "during" ? "e.g. What does 'repetitive' mean here?" : "Type your question"}
             />
+            {canChooseLanguage && (
+              <div className="flex items-center gap-2 text-sm">
+                <label htmlFor={`companion-language-${mode}`}>Answer in</label>
+                <select
+                  id={`companion-language-${mode}`}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="rounded-md border bg-background px-2 py-1 text-sm"
+                >
+                  {Object.entries(LANGUAGES).map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" size="sm" disabled={thinking || !draft.trim()}>
                 {thinking ? "Thinking…" : "Send"}

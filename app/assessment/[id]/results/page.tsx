@@ -1,4 +1,5 @@
 import { Tooltip } from "@/components/ui/tooltip"
+import { isEnabled } from "@/lib/features"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -327,7 +328,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
               Separate from your screening results. Ask what the results mean, about strengths, areas to explore, or
               questions to bring to a professional or educator.
             </p>
-            <Companion mode="after" assessmentId={id} />
+            <Companion mode="after" assessmentId={id} askOn={await isEnabled("ai.ask", { userId: data.user.id })} />
           </div>
         )}
 
