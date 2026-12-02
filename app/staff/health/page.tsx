@@ -11,6 +11,7 @@ import { aiProvider } from "@/lib/ai"
 import vercel from "@/vercel.json"
 import { AskEvals } from "@/components/staff/ask-evals"
 import { canRunEvals } from "@/lib/ask/evals"
+import { AskFeedback } from "@/components/staff/ask-feedback"
 import { telegramApi, telegramConfigured } from "@/lib/telegram/api"
 import { siteUrl } from "@/lib/newsletter"
 
@@ -185,6 +186,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
         </CardContent>
       </Card>
       <AskEvals canRun={canRunEvals(staff.role)} />
+      <AskFeedback showNotes={canRunEvals(staff.role)} />
     </StaffPage>
   )
 }

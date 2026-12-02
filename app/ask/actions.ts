@@ -9,6 +9,7 @@ import { respond } from "@/lib/ask/respond"
 import { askSettings } from "@/lib/ask/settings"
 import { isLang, type Reply } from "@/lib/ask/core"
 import { escalateQuestion } from "@/lib/ask/questions"
+import { validateFeedback } from "@/lib/ask/feedback"
 
 export interface AskState {
   question: string
@@ -61,6 +62,39 @@ export async function escalateAction(_prev: AskState | null, form: FormData): Pr
   if (!r.ok) return "crisis" in r ? { ...base, crisis: true } : { ...base, error: r.error }
   revalidatePath("/ask")
   return { ...base, sent: true }
+}
+
+export interface FeedbackState {
+  ok?: boolean
+  error?: string
+}
+
+/**
+ * "Was this clear?" and "What will you do next?" under an answer (levels 3-4 of the testing, spec 3.6).
+ * Stored without the account, the question or the answer text.
+ * ponytail: signed-in people only, with no per-person limit because rows carry no account id.
+ * Add a counter like consume_ai_companion_message if it's ever abused.
+ */
+export async function feedbackAction(_prev: FeedbackState | null, form: FormData): Promise<FeedbackState> {
+  const { user } = await signedIn()
+  if (!user) return { error: "Please sign in again." }
+  if (!(await isEnabled("ai.ask", { userId: user.id }))) return { error: "Ask isn't switched on yet." }
+  const v = validateFeedback({
+    channel: form.get("channel"),
+    kind: form.get("kind"),
+    language: form.get("language"),
+    sources: form.get("sources"),
+    clear: form.get("clear"),
+    next_step: form.get("next_step"),
+    note: form.get("note"),
+  })
+  if (!v.ok) return { error: v.error }
+  const { error } = await createServiceRoleClient().from("kb_feedback").insert(v.row)
+  if (error) {
+    console.error("ask: feedback insert failed", error.message)
+    return { error: "Couldn't save your feedback. Please try again." }
+  }
+  return { ok: true }
 }
 
 export async function deleteQuestionAction(form: FormData) {

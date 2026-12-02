@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { askAction, escalateAction, type AskState } from "@/app/ask/actions"
 import { LANGUAGES } from "@/lib/ask/core"
 import { askText, askTextLanguage, isRtl, labelText } from "@/lib/ask/i18n"
+import { AnswerFeedback } from "@/components/ask/answer-feedback"
+import { wantsFeedback } from "@/lib/ask/feedback"
 
 /** Works without JavaScript too: React 19 runs the server action and re-renders with its result. */
 export function AskForm() {
@@ -77,6 +79,15 @@ export function AskForm() {
                 ))}
               </ol>
             </div>
+          )}
+          {wantsFeedback(r.kind) && (
+            <AnswerFeedback
+              key={r.text.slice(0, 60)}
+              channel="web"
+              kind={r.kind}
+              language={language}
+              sourceKeys={r.citations.map((c) => c.source_key)}
+            />
           )}
           {r.canEscalate && !sent?.sent && (
             <form action={escalate} className="space-y-2 border-t pt-2">
