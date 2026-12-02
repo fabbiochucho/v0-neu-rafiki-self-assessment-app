@@ -70,7 +70,7 @@ Backups taken before step 4 can only be read with the old key. Keep the old key 
 
 `count_unreadable_with_key` is also a quick way to finish a restore test: after restoring, both numbers should be 0 for the current key.
 
-Checked on a throwaway database with `tests/sql/rotate_key_check.sql`. Not yet run against a copy of production.
+Checked on a throwaway database with `tests/sql/rotate_key_check.sql`, and on every pull request against a fresh Supabase holding answers saved through the app (`.github/workflows/e2e.yml`). Not yet run against a copy of production.
 
 ## Restoring after an account was deleted
 

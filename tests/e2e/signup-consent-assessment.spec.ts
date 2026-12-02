@@ -8,6 +8,7 @@ import { signUp, logIn, uniqueEmail } from "./helpers"
 // (scripts/005-007) and email confirmation disabled -- see
 // playwright.config.ts for the full list of prerequisites.
 test("sign up with consent, complete an assessment, and see results", async ({ page }) => {
+  test.setTimeout(300_000) // one area can be 60 questions
   const email = uniqueEmail("e2e-signup")
 
   await signUp(page, email)
@@ -19,7 +20,7 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
   // Create a profile to assess (self, adult, so no child-consent branch).
   await page.goto("/dashboard/profiles/new")
   await page.getByLabel("Full Name *").fill("Self Profile")
-  await page.getByLabel("Age").fill("30")
+  await page.getByLabel("Age", { exact: true }).fill("30")
   await page.getByRole("button", { name: /Create Profile/ }).click()
   await expect(page).toHaveURL(/dashboard\/profiles$/)
 
@@ -27,8 +28,8 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
   await page.getByLabel(/Who are you assessing/).click()
   await page.getByRole("option", { name: /Self Profile/ }).click()
 
-  await page.getByLabel(/Who is completing this assessment/).click()
-  await page.getByRole("option", { name: "Self-report" }).click()
+  await page.getByLabel(/Who is answering the questions/).click()
+  await page.getByRole("option", { name: /self-report/ }).click()
 
   // Select at least one domain.
   const firstDomainCheckbox = page.locator('button[role="checkbox"]').first()
@@ -37,7 +38,7 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
   // Consent step defaults to "Myself" for an adult profile -- no child
   // checkbox should be required, so the Start button should already be
   // enabled once the fields above are filled in.
-  await page.getByRole("button", { name: /Start Assessment/ }).click()
+  await page.getByRole("button", { name: /Begin screening/ }).click()
   await expect(page).toHaveURL(/\/assessment\/.+\/questions/)
 
   // Answer every question by always picking the first available option,
@@ -59,6 +60,6 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
     await page.getByRole("button", { name: /^(Next|Review answers)$/ }).click()
   }
 
-  await expect(page.getByText("Assessment Results")).toBeVisible()
-  await expect(page.getByText("Domain Results")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Assessment Results" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Screening results" })).toBeVisible()
 })
