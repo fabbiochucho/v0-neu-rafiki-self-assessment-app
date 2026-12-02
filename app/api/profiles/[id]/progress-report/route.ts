@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { informantLabelForRespondentType } from "@/lib/assessment/journey"
 import { loadProfileProgress } from "@/lib/assessment/progress"
 import { ProgressReportDocument } from "@/lib/pdf/progress-report"
+import { followUpAllowed } from "@/lib/entitlements"
 
 /**
  * GET: a PDF of one profile's completed screenings over time. The profile must
@@ -17,6 +18,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
+  if (!(await followUpAllowed(supabase, user.id))) return NextResponse.json({ error: "Progress reports are part of Premium" }, { status: 403 })
 
   const loaded = /^[0-9a-f-]{36}$/i.test(id) ? await loadProfileProgress(supabase, user.id, id) : null
   if (!loaded || loaded.screenings.length === 0) return NextResponse.json({ error: "No completed screenings found" }, { status: 404 })

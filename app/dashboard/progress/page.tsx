@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ProgressChart } from "@/components/assessment/progress-chart"
 import { informantLabelForRespondentType } from "@/lib/assessment/journey"
-import { TREND_TEXT, loadProfileProgress } from "@/lib/assessment/progress"
+import { changeText, loadProfileProgress } from "@/lib/assessment/progress"
+import { followUpAllowed } from "@/lib/entitlements"
+import { UpgradeNotice } from "@/components/upgrade-notice"
 
 export const metadata = { title: "Progress over time | NeuRafiki" }
 
@@ -18,6 +20,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect("/auth/login?redirect=/dashboard/progress")
+  if (!(await followUpAllowed(supabase, user.id))) return <UpgradeNotice feature="Progress over time" />
 
   const { data: profiles } = await supabase
     .from("user_profiles")
@@ -75,6 +78,12 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           </Card>
         ) : (
           <>
+            {new Set(screenings.map((s) => s.age_group).filter(Boolean)).size > 1 && (
+              <p role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                These screenings used questions for different age groups. Scores from different question sets
+                can&apos;t be compared directly, so they are shown but not compared.
+              </p>
+            )}
             {screenings.length === 1 && (
               <p role="status" className="rounded-md border p-3 text-sm">
                 There is one completed screening so far. Complete another later to see how things change.{" "}
@@ -92,7 +101,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                 </CardTitle>
                 <CardDescription>
                   Compared only with the last screening answered by the same kind of person (for example, a parent
-                  with a parent). A change of less than 5 points is shown as about the same.
+                  with a parent) and using the same age group&apos;s questions. A small change is shown as about the
+                  same: less than 5 points, or less than two answers&apos; worth in a short area.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -101,9 +111,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                     <li key={d.domain} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
                       <span className="font-medium">{d.domain}</span>
                       <span className="text-sm">
-                        {d.trend && d.change !== null
-                          ? `${TREND_TEXT[d.trend]} (${d.change > 0 ? "+" : ""}${d.change} points)`
-                          : "Nothing to compare yet"}
+                        {changeText(d)}
                       </span>
                     </li>
                   ))}
@@ -127,6 +135,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                       <tr className="border-b text-left">
                         <th scope="col" className="py-2 pr-4 font-medium">Completed</th>
                         <th scope="col" className="py-2 pr-4 font-medium">Answered by</th>
+                        <th scope="col" className="py-2 pr-4 font-medium">Questions for</th>
                         {domains.map((d) => (
                           <th key={d} scope="col" className="py-2 pr-4 font-medium">{d}</th>
                         ))}
@@ -139,6 +148,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                             <Link href={`/assessment/${s.id}/results`} className="underline">{day(s.completed_at)}</Link>
                           </th>
                           <td className="py-2 pr-4">{informantLabelForRespondentType(s.respondent_type)}</td>
+                          <td className="py-2 pr-4">{s.age_group ?? "Not recorded"}</td>
                           {domains.map((d) => {
                             const r = s.results.find((x) => x.domain_name === d)
                             return (
