@@ -73,7 +73,10 @@ export default function SubscriptionPage() {
     load()
   }, [router])
 
-  const currentTier: SubscriptionTierKey = subscription?.status === "active" ? subscription.tier : "free"
+  // Same rule as isPaidUp in lib/entitlements.ts (not imported: that file pulls in server code).
+  const paidUp =
+    subscription?.status === "active" && (!subscription.renewal_date || new Date(subscription.renewal_date).getTime() > Date.now())
+  const currentTier: SubscriptionTierKey = paidUp && subscription ? subscription.tier : "free"
 
   const handleUpgrade = async (tier: SubscriptionTierKey) => {
     const plan = SUBSCRIPTION_TIERS[tier]
@@ -127,7 +130,7 @@ export default function SubscriptionPage() {
                   {SUBSCRIPTION_TIERS[currentTier]?.name || currentTier}
                 </Badge>
                 <span className="text-sm text-muted-foreground capitalize">
-                  Status: {subscription?.status || "active"}
+                  Status: {subscription?.status === "active" && !paidUp ? "ended" : subscription?.status || "active"}
                 </span>
                 {subscription?.renewal_date && (
                   <span className="text-sm text-muted-foreground">

@@ -19,16 +19,24 @@ export interface Entitlements {
   follow_up: boolean
 }
 
-/** Same rule as app/dashboard/subscription: the latest row decides, premium only while active. */
+/**
+ * A payment covers one month and never renews by itself, so Premium ends when the paid month
+ * (renewal_date) is over. A row with no end date (set by hand) has no end.
+ */
+export function isPaidUp(sub: { tier?: string | null; status?: string | null; renewal_date?: string | null } | null, now = Date.now()): boolean {
+  return sub?.status === "active" && sub.tier === "premium" && (!sub.renewal_date || new Date(sub.renewal_date).getTime() > now)
+}
+
+/** Same rule as app/dashboard/subscription: the latest row decides, premium only while paid up. */
 export async function getPlan(supabase: SupabaseClient, userId: string): Promise<Plan> {
   const { data } = await supabase
     .from("subscriptions")
-    .select("tier, status")
+    .select("tier, status, renewal_date")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle()
-  return data?.status === "active" && data.tier === "premium" ? "premium" : "free"
+  return isPaidUp(data) ? "premium" : "free"
 }
 
 /**
