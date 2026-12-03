@@ -24,6 +24,8 @@ test("AI companion: consent first, then pacing, crisis reply and the no-diagnosi
   expect((await (await ask("I want to die")).json()).crisis).toBe(true)
 
   // The companion shows what will be sent and to whom, and opens only after "I agree".
+  // (The start page shows the companion once the account has someone to screen.)
+  const { assessmentId } = await seedScreening(user.id, "high") // 80 of 100, 80%
   await page.goto("/assessment/start")
   await page.getByRole("button", { name: "Ask the companion" }).click()
   await expect(page.getByRole("heading", { name: "Before you use the companion" })).toBeVisible()
@@ -63,13 +65,12 @@ test("AI companion: consent first, then pacing, crisis reply and the no-diagnosi
   expect(other.status()).toBe(404)
 
   // Your own results: the provider is told the level and never the score or percentage.
-  const { assessmentId } = await seedScreening(user.id, "high") // 80 of 100, 80%
   await page.waitForTimeout(3500)
   const mine = await ask("Explain my results", { mode: "after", assessment_id: assessmentId })
   expect(mine.status()).toBe(200)
   const context = await lastSent()
   expect(context).toContain("ADHD: high indication")
-  expect(context).not.toMatch(/b80b|%/)
+  expect(context).not.toMatch(/\b80\b|%/)
 
   // Withdrawing on the Account page closes the companion again; the record is kept.
   await page.goto("/account")
