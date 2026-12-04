@@ -419,7 +419,7 @@ async function BillingTab({ uid, canRefund }: { uid: string; canRefund: boolean 
                       <form action={refund} className="mt-2 flex flex-wrap gap-2 items-end">
                         <input type="hidden" name="uid" value={uid} />
                         <input type="hidden" name="tx" value={t.id} />
-                        <label htmlFor={`amt-${t.id}`} className="space-y-1"><span className="block">Amount (empty = full)</span>
+                        <label htmlFor={`amt-${t.id}`} className="space-y-1"><span className="block">Amount (empty = full, which ends Premium)</span>
                           <Input id={`amt-${t.id}`} name="amount" inputMode="decimal" className="w-32" />
                         </label>
                         <label htmlFor={`rc-${t.id}`} className="space-y-1"><span className="block">Type REFUND</span>
