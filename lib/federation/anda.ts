@@ -73,3 +73,53 @@ export async function fetchAndaEntitlements(caller: Caller): Promise<AndaEntitle
   entitlementsCache.set(key, { at: Date.now(), value })
   return value
 }
+
+// ---- IMOYE (the daily-learning phone app that runs on ANDA accounts) ----------
+
+export interface ImoyeLearnerSummary {
+  name: string
+  reports_30_days: number
+  last_report: string | null
+  attendance: { present: number; late: number; left_early: number; absent: number }
+  working_on: string[]
+  mastered: string[]
+  paused: number
+}
+
+const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0)
+const titles = (v: unknown) =>
+  Array.isArray(v) ? v.filter((t): t is string => typeof t === "string").slice(0, 20).map((t) => t.slice(0, 200)) : []
+
+/** Keeps only the fields the page shows; anything else ANDA sends is dropped. */
+export function parseImoyeSummary(body: unknown): ImoyeLearnerSummary[] {
+  const learners = (body as { learners?: unknown } | null)?.learners
+  if (!Array.isArray(learners)) return []
+  return learners
+    .filter((l): l is Record<string, unknown> => !!l && typeof l === "object" && typeof (l as { name?: unknown }).name === "string")
+    .map((l) => {
+      const a = (l.attendance ?? {}) as Record<string, unknown>
+      return {
+        name: (l.name as string).slice(0, 100),
+        reports_30_days: count(l.reports_30_days),
+        last_report: typeof l.last_report === "string" && /^\d{4}-\d{2}-\d{2}$/.test(l.last_report) ? l.last_report : null,
+        attendance: { present: count(a.present), late: count(a.late), left_early: count(a.left_early), absent: count(a.absent) },
+        working_on: titles(l.working_on),
+        mastered: titles(l.mastered),
+        paused: count(l.paused),
+      }
+    })
+}
+
+/**
+ * GET {ANDA}/api/federation/imoye-summary: a short summary for learners whose
+ * ANDA record belongs to the linked account. Fetched each time and never
+ * stored here. Empty on any failure, so the page simply shows nothing.
+ */
+export async function fetchAndaImoye(caller: Caller): Promise<ImoyeLearnerSummary[]> {
+  try {
+    const res = await callAnda(caller, "imoye_summary", "/api/federation/imoye-summary")
+    return res.ok ? parseImoyeSummary(await res.json()) : []
+  } catch {
+    return []
+  }
+}
