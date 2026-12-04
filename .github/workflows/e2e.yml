@@ -77,6 +77,8 @@ jobs:
               grep -m3 -A3 "ERROR" "$RUNNER_TEMP/out.txt" || tail -5 "$RUNNER_TEMP/out.txt"
             fi
           done
+          # Every table must have row-level security on (AGENTS.md).
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f tests/sql/rls_on_every_table.sql
           psql "$DB_URL" -q -c "notify pgrst, 'reload schema'"
           exit $failed
 
