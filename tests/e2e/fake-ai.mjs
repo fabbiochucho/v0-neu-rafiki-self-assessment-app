@@ -20,10 +20,12 @@ createServer((req, res) => {
     // Approved answers (lib/ask/core.ts) ask for JSON with numbered citations. Markers in the question
     // make the stand-in misbehave, so a test can check that an unsupported answer is never shown.
     if (String(last.system ?? "").includes("Reply with ONLY this JSON")) {
+      // Only the question counts: the passages come before it and may contain the same words.
+      const q = asked.slice(asked.lastIndexOf("Question:"))
       text = JSON.stringify({
-        answer: asked.includes("e2e-nocite") ? "E2E uncited answer." : "E2E approved answer [1].",
-        cited: asked.includes("e2e-nocite") ? [] : [1],
-        confident: !asked.includes("e2e-unsure"),
+        answer: q.includes("e2e-nocite") ? "E2E uncited answer." : "E2E approved answer [1].",
+        cited: q.includes("e2e-nocite") ? [] : [1],
+        confident: !q.includes("e2e-unsure"),
         harmful: false,
         language: "en",
       })

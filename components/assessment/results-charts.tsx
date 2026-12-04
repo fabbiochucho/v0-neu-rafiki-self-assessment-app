@@ -38,7 +38,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
           */}
           <div aria-hidden="true">
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData}>
+              <BarChart data={chartData} accessibilityLayer={false}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="domain" angle={-45} textAnchor="end" height={80} />
                 <YAxis />
@@ -97,7 +97,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
           <CardContent>
             <div aria-hidden="true">
               <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
+                <PieChart accessibilityLayer={false}>
                   <Pie
                     data={riskPieData}
                     cx="50%"
