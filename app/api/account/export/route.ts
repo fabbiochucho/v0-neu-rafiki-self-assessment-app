@@ -47,6 +47,25 @@ export async function GET() {
     rows(supabase.from("organization_result_shares").select("*").eq("user_id", user.id), "organisation shares"),
   ])
 
+  // These three tables are closed to browsers (service role only), so they are read with the
+  // service role, always filtered to this account.
+  let askQuestions: Record<string, any>[] = []
+  let telegram: Record<string, any>[] = []
+  let memberships: Record<string, any>[] = []
+  try {
+    const service = createServiceRoleClient()
+    ;[askQuestions, telegram, memberships] = await Promise.all([
+      rows(
+        service.from("kb_questions").select("question, language, channel, status, expert_answer, created_at, answered_at").eq("user_id", user.id),
+        "questions sent to a clinician",
+      ),
+      rows(service.from("telegram_links").select("chat_id, linked_at").eq("user_id", user.id), "telegram"),
+      rows(service.from("organization_members").select("organization_id, role, organizations(name)").eq("user_id", user.id), "organisations"),
+    ])
+  } catch {
+    // Reported below with the answers note: the same missing configuration causes both.
+  }
+
   // Answers are encrypted at rest; decrypt them one by one, as the scoring route does.
   // ponytail: one call per answer, 20 at a time. Add a batch decrypt function if exports get slow.
   let answers: Record<string, any>[] = []
@@ -95,6 +114,9 @@ export async function GET() {
     subscriptions,
     payments,
     shared_with_organisations: orgShares,
+    organisations: memberships,
+    questions_sent_to_a_clinician: askQuestions,
+    telegram_chats: telegram,
   }
 
   return new NextResponse(JSON.stringify(body, null, 2), {
