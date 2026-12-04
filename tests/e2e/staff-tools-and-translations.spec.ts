@@ -30,9 +30,11 @@ test("staff team, notes, tags and bulk actions: only the right role, every chang
     await says(bp, "Saved.")
   }
   // A super admin can remove someone else, never themselves.
-  await expect(bp.locator("li", { hasText: boss.email }).getByRole("button", { name: "Remove" })).toHaveCount(0)
-  await bp.locator("li", { hasText: newcomer.email }).getByRole("button", { name: "Remove" }).click()
-  await expect(bp.locator("li", { hasText: newcomer.email })).toHaveCount(0)
+  const staffRow = (email: string) => bp.locator("li", { has: bp.getByText(email, { exact: true }) })
+  await expect(staffRow(boss.email)).toHaveCount(1)
+  await expect(staffRow(boss.email).getByRole("button", { name: "Remove" })).toHaveCount(0)
+  await staffRow(newcomer.email).getByRole("button", { name: "Remove" }).click()
+  await expect(staffRow(newcomer.email)).toHaveCount(0)
   expect(await role()).toBeNull()
   expect(await actions(boss.id)).toEqual(expect.arrayContaining(["staff.add", "staff.role_change", "staff.remove"]))
 
@@ -201,26 +203,29 @@ test("translation review: named reviewers only; Approve marks a question reviewe
 
   const rp = await (await browser.newContext()).newPage()
   await logIn(rp, email)
-  await rp.goto("/translations?lang=fr&status=missing")
+  await rp.goto("/translations?lang=fr&status=draft")
   const box = rp.locator("textarea").first()
   const questionId = (await box.getAttribute("id"))!.slice(2)
-  const row = async () =>
-    (await db().from("question_translations").select("status, reviewed_by, source").eq("question_id", questionId).eq("lang", "fr").maybeSingle()).data
+  const stored = () => db().from("question_translations").select("*").eq("question_id", questionId).eq("lang", "fr").single()
+  const row = async () => {
+    const { data } = await stored()
+    return { status: data?.status, reviewed_by: data?.reviewed_by, source: data?.source }
+  }
   const item = () => rp.locator("li", { has: rp.locator(`#t-${questionId}`) })
+  const original = (await stored()).data!
+  expect(await row()).toEqual({ status: "draft", reviewed_by: null, source: "machine" })
   try {
-    await box.fill("Texte français saisi par le test")
+    // Approving a machine draft unchanged keeps it marked as a machine translation.
+    await item().getByRole("button", { name: "Approve" }).click()
+    await expect.poll(row).toEqual({ status: "reviewed", reviewed_by: email, source: "machine" })
+
+    // Editing it and saving as a draft takes it out of what people see.
+    await rp.goto("/translations?lang=fr&status=reviewed")
+    await rp.locator(`#t-${questionId}`).fill("Texte français saisi par le test")
     await item().getByRole("button", { name: "Save as draft" }).click()
     await expect.poll(row).toEqual({ status: "draft", reviewed_by: null, source: "human" })
-
-    await rp.goto("/translations?lang=fr&status=draft")
-    await item().getByRole("button", { name: "Approve" }).click()
-    await expect.poll(row).toEqual({ status: "reviewed", reviewed_by: email, source: "human" })
-
-    await rp.goto("/translations?lang=fr&status=reviewed")
-    await item().getByRole("button", { name: "Save as draft" }).click()
-    await expect.poll(row).toMatchObject({ status: "draft", reviewed_by: null })
   } finally {
-    // Leave no test wording behind for other tests' screenings.
-    await db().from("question_translations").delete().eq("question_id", questionId).eq("lang", "fr")
+    // Put the borrowed row back exactly as it was.
+    await db().from("question_translations").update(original).eq("question_id", questionId).eq("lang", "fr")
   }
 })
