@@ -59,6 +59,30 @@ export function Companion({ mode, assessmentId, questionId, onReturn, askOn = fa
   const [focused, setFocused] = useState(false)
   const [thinking, setThinking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // null until loaded. The chat is shown only once the person has agreed.
+  const [consent, setConsent] = useState<{ consented: boolean; text: string[] } | null>(null)
+  const [agreeing, setAgreeing] = useState(false)
+
+  useEffect(() => {
+    if (!open || consent) return
+    fetch("/api/companion/consent")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setConsent)
+      .catch(() => setError("The companion is unavailable right now"))
+  }, [open, consent])
+
+  const agree = async () => {
+    setAgreeing(true)
+    setError(null)
+    const res = await fetch("/api/companion/consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agree: true }),
+    })
+    setAgreeing(false)
+    if (!res.ok) return setError("Couldn't save your choice. Please try again.")
+    setConsent((c) => c && { ...c, consented: true })
+  }
 
   // A new question means a fresh, wording-only conversation.
   useEffect(() => {
@@ -67,8 +91,8 @@ export function Companion({ mode, assessmentId, questionId, onReturn, askOn = fa
 
   // components/ui/textarea doesn't forward refs (React 18), so focus by id.
   useEffect(() => {
-    if (open) document.getElementById(`companion-input-${mode}`)?.focus()
-  }, [open, mode])
+    if (open && consent?.consented) document.getElementById(`companion-input-${mode}`)?.focus()
+  }, [open, mode, consent?.consented])
 
   const state = thinking ? "thinking" : focused && draft ? "listening" : "idle"
   const stateLabel = state === "thinking" ? "Thinking" : state === "listening" ? "Listening" : IDLE_LABEL[mode]
@@ -124,7 +148,35 @@ export function Companion({ mode, assessmentId, questionId, onReturn, askOn = fa
         </Button>
       </div>
 
-      {open && (
+      {open && !consent?.consented && (
+        <div className="mt-4 space-y-3">
+          {consent && (
+            <>
+              <h3 className="font-medium">Before you use the companion</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm">
+                {consent.text.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" disabled={agreeing} onClick={agree}>
+                  I agree
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+                  Not now
+                </Button>
+              </div>
+            </>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
+
+      {open && consent?.consented && (
         <div className="mt-4 space-y-3">
           <p className="text-sm text-muted-foreground">{INTRO[mode]}</p>
           <ol className="space-y-3" aria-live="polite">
@@ -236,7 +288,7 @@ export function Companion({ mode, assessmentId, questionId, onReturn, askOn = fa
             </div>
           </form>
           <p className="text-xs text-muted-foreground">
-            You&apos;re chatting with an AI, not a person. Its explanation isn&apos;t part of your results. It can&apos;t see or change your scores, and it doesn&apos;t give a
+            You&apos;re chatting with an AI, not a person. Its explanation isn&apos;t part of your results. It never sees your answers or scores and can&apos;t change your results. On the results page it is told each area&apos;s level so it can explain it. It doesn&apos;t give a
             diagnosis. Conversations aren&apos;t saved unless you choose to send a question to a clinician.
           </p>
         </div>
