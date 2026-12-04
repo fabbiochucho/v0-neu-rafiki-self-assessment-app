@@ -18,6 +18,8 @@ jobs:
       # Made-up values. They switch the features on so their rules can be tested;
       # none of them is accepted by any real service.
       CRON_SECRET: e2e-cron-secret-not-real
+      # The one account allowed to review translations in the tests.
+      TRANSLATION_REVIEWER_EMAILS: e2e-translation-reviewer@example.com
       # Having a key makes Premium enforced. The tests never start a real payment.
       FLUTTERWAVE_SECRET_KEY: e2e-not-a-real-key
       FLUTTERWAVE_SECRET_HASH: e2e-webhook-hash-not-real
@@ -101,7 +103,7 @@ jobs:
             tests/e2e/public-pages.spec.ts tests/e2e/admin-access-control.spec.ts tests/e2e/signup-consent-assessment.spec.ts \
             tests/e2e/staff-and-group-reports.spec.ts tests/e2e/payments-premium-email.spec.ts tests/e2e/companion-and-telegram.spec.ts \
             tests/e2e/approved-answers.spec.ts tests/e2e/signed-in-a11y.spec.ts tests/e2e/privacy-rights.spec.ts \
-            tests/e2e/staff-users-and-org-admin.spec.ts \
+            tests/e2e/staff-users-and-org-admin.spec.ts tests/e2e/staff-tools-and-translations.spec.ts \
             --trace retain-on-failure
 
       - name: Key rotation over the data the tests saved
