@@ -3,13 +3,8 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Heart, AlertCircle } from "lucide-react"
 
-export default async function AuthErrorPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error: string }>
-}) {
-  const params = await searchParams
-
+// One fixed message: text from the web address is never shown, so a link can't put words on this page.
+export default function AuthErrorPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-b from-background to-muted">
       <div className="w-full max-w-md">
@@ -30,11 +25,9 @@ export default async function AuthErrorPage({
               <CardTitle className="text-2xl"><h1>Authentication Error</h1></CardTitle>
             </CardHeader>
             <CardContent className="text-center space-y-4">
-              {params?.error ? (
-                <p className="text-sm text-muted-foreground">Error: {params.error}</p>
-              ) : (
-                <p className="text-sm text-muted-foreground">An authentication error occurred. Please try again.</p>
-              )}
+              <p className="text-sm text-muted-foreground">
+                We couldn&apos;t sign you in. The link may be old or already used. Please try again.
+              </p>
               <div className="pt-4 space-y-2">
                 <Link href="/auth/login">
                   <Button className="w-full">Try Again</Button>
