@@ -115,7 +115,7 @@ function LoginForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl text-center">Welcome Back</CardTitle>
+              <CardTitle className="text-2xl text-center"><h1>Welcome Back</h1></CardTitle>
               <CardDescription className="text-center">Sign in to continue your journey</CardDescription>
             </CardHeader>
             <CardContent>

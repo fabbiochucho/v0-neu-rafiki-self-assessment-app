@@ -27,7 +27,7 @@ export default async function AuthErrorPage({
               <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center">
                 <AlertCircle className="h-6 w-6 text-destructive" />
               </div>
-              <CardTitle className="text-2xl">Authentication Error</CardTitle>
+              <CardTitle className="text-2xl"><h1>Authentication Error</h1></CardTitle>
             </CardHeader>
             <CardContent className="text-center space-y-4">
               {params?.error ? (

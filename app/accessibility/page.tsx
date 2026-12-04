@@ -31,6 +31,7 @@ export default function AccessibilityPage() {
           body: (
             <ul>
               <li>Every task can be done with a keyboard, with a visible focus outline.</li>
+              <li>The first Tab on every page offers &quot;Skip to main content&quot;.</li>
               <li>Plain language, short sections and no time limits.</li>
               <li>Colours are chosen to meet WCAG contrast levels, and pages respect your reduced-motion setting.</li>
             </ul>

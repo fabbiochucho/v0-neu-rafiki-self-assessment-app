@@ -221,7 +221,7 @@ export default async function AccountPage() {
                     <span className="font-medium">{i.orgName}</span> invited you as {ROLE_LABELS[i.role].toLowerCase()}. Ends{" "}
                     {new Date(i.expiresAt).toLocaleDateString("en-GB")}.
                   </p>
-                  {/* One form per answer: a submit button's own value is not sent with a server action. */}
+                  {/* One form per answer: the clicked button's own value did not reach the server action here. */}
                   <div className="flex gap-2">
                     <form action={answerInvitationAction}>
                       <input type="hidden" name="id" value={i.id} />

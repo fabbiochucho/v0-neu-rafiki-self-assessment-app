@@ -73,7 +73,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl text-center">Connect Alliance Account</CardTitle>
+              <CardTitle className="text-2xl text-center"><h1>Connect Alliance Account</h1></CardTitle>
               <CardDescription className="text-center">
                 Review what you&apos;re sharing before you connect
               </CardDescription>
@@ -94,7 +94,7 @@ function ConnectMessage({ title, children }: { title: string; children: React.Re
       <div className="w-full max-w-md">
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl text-center">{title}</CardTitle>
+            <CardTitle className="text-xl text-center"><h1>{title}</h1></CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground text-center">{children}</p>

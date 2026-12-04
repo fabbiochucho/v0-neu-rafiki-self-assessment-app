@@ -183,7 +183,7 @@ export default function SignUpPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl text-center">Create Account</CardTitle>
+              <CardTitle className="text-2xl text-center"><h1>Create Account</h1></CardTitle>
               <CardDescription className="text-center">
                 Join NeuRafiki to begin your neurodivergent journey
               </CardDescription>

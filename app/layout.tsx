@@ -47,6 +47,8 @@ export const metadata: Metadata = {
 // request, so nothing is prerendered at build time.
 export const dynamic = "force-dynamic"
 
+import { SkipLink } from "@/components/skip-link"
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -55,6 +57,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sourceSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} antialiased`}>
       <body className="bg-background text-foreground font-sans antialiased">
+        <SkipLink />
         <DemoBanner />
         {children}
         <SiteFooter />
