@@ -1,19 +1,5 @@
-import { test, expect, type Browser, type Page } from "@playwright/test"
-import { createUser, db, logIn, totp } from "./helpers"
-
-/** A staff member signed in to the staff panel with 2FA, in their own browser. */
-async function staffPage(browser: Browser, role: "super_admin" | "clinical_reviewer") {
-  const user = await createUser(`e2e-${role.replace("_", "-")}`)
-  expect((await db().from("staff_members").insert({ user_id: user.id, email: user.email, role, added_by: "e2e" })).error).toBeNull()
-  const page = await (await browser.newContext()).newPage()
-  await logIn(page, user.email)
-  await page.goto("/staff")
-  await expect(page).toHaveURL(/\/staff\/verify/)
-  await page.getByLabel("6-digit code").fill(totp(await page.locator("code").first().innerText()))
-  await page.getByRole("button", { name: "Continue" }).click()
-  await expect(page.getByRole("heading", { name: "Staff dashboard" })).toBeVisible()
-  return { ...user, page }
-}
+import { test, expect } from "@playwright/test"
+import { createUser, db, logIn, staffPage } from "./helpers"
 
 // Approved answers: the AI may answer only from a source a second person approved.
 // The AI provider is tests/e2e/fake-ai.mjs, so this checks NeuRafiki's rules, not a model.
