@@ -49,6 +49,12 @@ test("payments through the provider: only a verified, matching payment gives Pre
   expect((await tx(first.transactionRef)).status).toBe("failed")
   expect(await sub(first.subscriptionId)).toMatchObject({ status: "pending" })
 
+  // The page says so in fixed words, and never repeats text from the web address.
+  await expect(page.getByRole("alert").filter({ hasText: "We couldn't confirm that payment, so your plan hasn't changed." })).toBeVisible()
+  await page.goto("/dashboard/subscription?error=call_0800_e2e_to_fix")
+  await expect(page.getByText(/couldn't confirm that payment/)).toBeVisible()
+  await expect(page.getByText(/0800/)).toHaveCount(0)
+
   // Someone else's successful payment can't be used for this one.
   const second = await start()
   await flutterwaveSays({ id: id + 2, tx_ref: "NEURAFIKI-SUB-someone-else", amount: 4.99, currency: "USD", status: "successful" })
