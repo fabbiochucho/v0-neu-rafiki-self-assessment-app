@@ -100,6 +100,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
                 <PieChart accessibilityLayer={false}>
                   <Pie
                     data={riskPieData}
+                    rootTabIndex={-1}
                     cx="50%"
                     cy="50%"
                     labelLine={false}
