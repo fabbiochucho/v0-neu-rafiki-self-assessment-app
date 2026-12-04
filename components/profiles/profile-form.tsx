@@ -227,7 +227,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
                 value={formData.sex_gender || ""}
                 onValueChange={(value) => handleInputChange("sex_gender", value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="sex_gender">
                   <SelectValue placeholder="Select sex/gender" />
                 </SelectTrigger>
                 <SelectContent>
@@ -248,7 +248,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
               <div className="space-y-2">
                 <Label htmlFor="country">Country</Label>
                 <Select value={formData.country || ""} onValueChange={(value) => handleInputChange("country", value)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="country">
                     <SelectValue placeholder="Select country" />
                   </SelectTrigger>
                   <SelectContent>
@@ -269,7 +269,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
               <div className="space-y-2">
                 <Label htmlFor="language">Primary Language</Label>
                 <Select value={formData.language || ""} onValueChange={(value) => handleInputChange("language", value)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="language">
                     <SelectValue placeholder="Select language" />
                   </SelectTrigger>
                   <SelectContent>
@@ -321,7 +321,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
                 value={formData.education_stage || ""}
                 onValueChange={(value) => handleInputChange("education_stage", value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="education_stage">
                   <SelectValue placeholder="Select education stage" />
                 </SelectTrigger>
                 <SelectContent>

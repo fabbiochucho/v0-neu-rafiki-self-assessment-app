@@ -81,13 +81,13 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
   const getRiskColor = (riskLevel: string) => {
     switch (riskLevel) {
       case "high":
-        return "text-red-600 bg-red-50 border-red-200"
+        return "text-red-800 bg-red-50 border-red-200"
       case "moderate":
-        return "text-yellow-600 bg-yellow-50 border-yellow-200"
+        return "text-yellow-800 bg-yellow-50 border-yellow-200"
       case "low":
-        return "text-green-600 bg-green-50 border-green-200"
+        return "text-green-800 bg-green-50 border-green-200"
       default:
-        return "text-gray-600 bg-gray-50 border-gray-200"
+        return "text-gray-700 bg-gray-50 border-gray-200"
     }
   }
 
@@ -310,7 +310,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
                     <span className="text-sm font-medium">Score Distribution</span>
                     <span className="text-sm text-muted-foreground">{result.percentage_score.toFixed(1)}%</span>
                   </div>
-                  <Progress value={result.percentage_score} className="h-3" />
+                  <Progress value={result.percentage_score} className="h-3" aria-label={`${result.domain_name} score`} />
                 </div>
 
                 <div className="p-4 bg-muted/50 rounded-lg">

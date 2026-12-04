@@ -16,7 +16,20 @@ createServer((req, res) => {
     last = JSON.parse(raw || "{}")
     const asked = String(last.messages?.at(-1)?.content ?? "")
     // Lets a test check that a reply that sounds like a diagnosis never reaches the person.
-    const text = asked.includes("e2e-diagnose") ? "You have ADHD." : "E2E fake reply: screening is not diagnosis."
+    let text = asked.includes("e2e-diagnose") ? "You have ADHD." : "E2E fake reply: screening is not diagnosis."
+    // Approved answers (lib/ask/core.ts) ask for JSON with numbered citations. Markers in the question
+    // make the stand-in misbehave, so a test can check that an unsupported answer is never shown.
+    if (String(last.system ?? "").includes("Reply with ONLY this JSON")) {
+      // Only the question counts: the passages come before it and may contain the same words.
+      const q = asked.slice(asked.lastIndexOf("Question:"))
+      text = JSON.stringify({
+        answer: q.includes("e2e-nocite") ? "E2E uncited answer." : "E2E approved answer [1].",
+        cited: q.includes("e2e-nocite") ? [] : [1],
+        confident: !q.includes("e2e-unsure"),
+        harmful: false,
+        language: "en",
+      })
+    }
     res.writeHead(200, { "content-type": "application/json" })
     res.end(
       JSON.stringify({
