@@ -108,8 +108,8 @@ export default function BulkEnrollmentPage() {
         <AlertTitle>CSV Format</AlertTitle>
         <AlertDescription className="text-blue-700">
           Upload a CSV file with columns: email, name, role (one of admin, teacher, hr_staff, or member -- defaults to
-          member). Download the template to get started. A person with no existing account is sent an invite email;
-          an existing account is just added to this organization.
+          member). Only the email is required. Download the template to get started. Each person gets an email and
+          becomes a member only when they accept on their Account page.
         </AlertDescription>
       </Alert>
 

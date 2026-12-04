@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { createServiceRoleClient } from "@/lib/supabase/service"
 import { ADMIN_PANEL_ROLES, type UserRole } from "@/lib/auth/roles"
-import { enrollMember } from "@/lib/organizations"
+import { inviteMember } from "@/lib/organizations"
 
 interface RouteParams {
   params: Promise<{ id: string }>
@@ -23,11 +23,9 @@ const VALID_ROLES: readonly UserRole[] = ["admin", "teacher", "hr_staff", "membe
  * to try exactly that, against columns -- email/name/status -- that don't
  * even exist on organization_members, so it silently failed on every row).
  *
- * For a row whose email has no existing account, this invites a real user
- * via the Auth Admin API (service-role only) -- Supabase sends the invite
- * email and the person sets their own password, which is the standard,
- * secure way to onboard someone who doesn't yet have credentials. An
- * existing account is just added as a member, no invite needed.
+ * Since migration 045 a row is an invitation, not a membership: each person
+ * gets an email and becomes a member only when they accept on their Account
+ * page (inviteMember in lib/organizations.ts). No account is created for them.
  *
  * Also writes the bulk_enrollments audit row (create here, update with
  * final counts below) through the service-role client rather than letting
@@ -75,6 +73,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   }
 
   const service = createServiceRoleClient()
+  const { data: org } = await service.from("organizations").select("name").eq("id", organizationId).maybeSingle()
+  if (!org) return NextResponse.json({ error: "Organisation not found" }, { status: 404 })
 
   const { data: enrollment, error: createError } = await service
     .from("bulk_enrollments")
@@ -99,19 +99,18 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
   for (const row of rows) {
     const email = row.email?.trim().toLowerCase()
-    const name = row.name?.trim()
     const requestedRole = row.role?.trim().toLowerCase()
     const role: UserRole = (VALID_ROLES as string[]).includes(requestedRole || "")
       ? (requestedRole as UserRole)
       : "member"
 
-    if (!email || !name) {
-      results.push({ email: email || "(missing)", success: false, error: "Missing required fields: email, name" })
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      results.push({ email: email || "(missing)", success: false, error: "Not a valid email address" })
       continue
     }
 
     try {
-      await enrollMember(service, organizationId, { email, name, role })
+      await inviteMember(service, { id: organizationId, name: org.name as string }, { email, role }, user.id)
       results.push({ email, success: true })
     } catch (err) {
       results.push({ email, success: false, error: err instanceof Error ? err.message : "Unknown error" })

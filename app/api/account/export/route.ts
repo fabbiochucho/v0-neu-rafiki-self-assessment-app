@@ -52,15 +52,20 @@ export async function GET() {
   let askQuestions: Record<string, any>[] = []
   let telegram: Record<string, any>[] = []
   let memberships: Record<string, any>[] = []
+  let invitations: Record<string, any>[] = []
   try {
     const service = createServiceRoleClient()
-    ;[askQuestions, telegram, memberships] = await Promise.all([
+    ;[askQuestions, telegram, memberships, invitations] = await Promise.all([
       rows(
         service.from("kb_questions").select("question, language, channel, status, expert_answer, created_at, answered_at").eq("user_id", user.id),
         "questions sent to a clinician",
       ),
       rows(service.from("telegram_links").select("chat_id, linked_at").eq("user_id", user.id), "telegram"),
       rows(service.from("organization_members").select("organization_id, role, organizations(name)").eq("user_id", user.id), "organisations"),
+      rows(
+        service.from("organization_invitations").select("role, created_at, expires_at, organizations(name)").eq("email", (user.email ?? "").toLowerCase()),
+        "organisation invitations",
+      ),
     ])
   } catch {
     // Reported below with the answers note: the same missing configuration causes both.
@@ -115,6 +120,7 @@ export async function GET() {
     payments,
     shared_with_organisations: orgShares,
     organisations: memberships,
+    organisation_invitations: invitations,
     questions_sent_to_a_clinician: askQuestions,
     telegram_chats: telegram,
   }

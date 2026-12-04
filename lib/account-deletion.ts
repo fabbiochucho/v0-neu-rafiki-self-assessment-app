@@ -19,6 +19,13 @@ export async function deleteAccountData(service: Service, uid: string): Promise<
   const { error: targetError } = await service.from("feature_targets").delete().eq("scope", "user").eq("scope_value", uid)
   if (targetError) throw targetError
 
+  // Invitations are held by email address, so nothing cascades to them either.
+  const { data: auth } = await service.auth.admin.getUserById(uid)
+  if (auth.user?.email) {
+    const { error: inviteError } = await service.from("organization_invitations").delete().eq("email", auth.user.email.toLowerCase())
+    if (inviteError) throw inviteError
+  }
+
   const { error: authError } = await service.auth.admin.deleteUser(uid)
   if (authError) throw authError
 }

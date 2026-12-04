@@ -13,7 +13,9 @@ import { fetchAndaEntitlements } from "@/lib/federation/anda"
 import { DeleteAccount } from "@/components/account/delete-account"
 import { OrganisationControls } from "@/components/account/organisation-controls"
 import { createServiceRoleClient } from "@/lib/supabase/service"
-import { otherMembers } from "@/lib/organizations"
+import { invitationsFor, membershipsOf, otherMembers } from "@/lib/organizations"
+import { answerInvitationAction, leaveOrganisationAction } from "@/app/account/organisation-actions"
+import { ROLE_LABELS } from "@/lib/auth/roles"
 import { NEWSLETTER_CONSENT } from "@/lib/newsletter"
 import { NewsletterToggle } from "@/components/account/newsletter-toggle"
 import { TelegramLink } from "@/components/account/telegram-link"
@@ -75,6 +77,16 @@ export default async function AccountPage() {
     )
   } catch {
     orgs = []
+  }
+  // Invitations sent to this person's own confirmed email, and organisations they belong to.
+  let invitations: Awaited<ReturnType<typeof invitationsFor>> = []
+  let memberships: Awaited<ReturnType<typeof membershipsOf>> = []
+  try {
+    const service = createServiceRoleClient()
+    if (user.email && user.email_confirmed_at) invitations = await invitationsFor(service, user.email)
+    memberships = await membershipsOf(service, user.id)
+  } catch {
+    // Not shown this time; nothing is changed.
   }
   // Screening summaries this person shares with organisations (their own rows only, by RLS).
   let shares: { assessmentId: string; orgId: string; orgName: string; sharedAt: string }[] = []
@@ -189,6 +201,72 @@ export default async function AccountPage() {
                   </Link>
                 )}
               </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {invitations.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Organisation invitations</CardTitle>
+              <CardDescription>
+                You become a member only if you accept. An organisation can&apos;t see your screenings or results;
+                sharing a summary is a separate choice you make for each screening.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {invitations.map((i) => (
+                <div key={i.id} className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm">
+                    <span className="font-medium">{i.orgName}</span> invited you as {ROLE_LABELS[i.role].toLowerCase()}. Ends{" "}
+                    {new Date(i.expiresAt).toLocaleDateString("en-GB")}.
+                  </p>
+                  {/* One form per answer: a submit button's own value is not sent with a server action. */}
+                  <div className="flex gap-2">
+                    <form action={answerInvitationAction}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <input type="hidden" name="answer" value="accept" />
+                      <Button type="submit" size="sm" aria-label={`Accept the invitation from ${i.orgName}`}>
+                        Accept
+                      </Button>
+                    </form>
+                    <form action={answerInvitationAction}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <input type="hidden" name="answer" value="decline" />
+                      <Button type="submit" size="sm" variant="outline" aria-label={`Decline the invitation from ${i.orgName}`}>
+                        Decline
+                      </Button>
+                    </form>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {memberships.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Organisations you belong to</CardTitle>
+              <CardDescription>
+                You can leave at any time. Anything you shared with the organisation&apos;s group totals stops being
+                shared when you leave.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {memberships.map((m) => (
+                <div key={m.orgId} className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm">
+                    <span className="font-medium">{m.orgName}</span> ({ROLE_LABELS[m.role]})
+                  </p>
+                  <form action={leaveOrganisationAction}>
+                    <input type="hidden" name="org" value={m.orgId} />
+                    <Button type="submit" size="sm" variant="outline" aria-label={`Leave ${m.orgName}`}>
+                      Leave
+                    </Button>
+                  </form>
+                </div>
+              ))}
             </CardContent>
           </Card>
         )}
