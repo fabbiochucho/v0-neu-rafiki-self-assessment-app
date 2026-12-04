@@ -149,23 +149,70 @@ test("organisation admin tools: only its admins manage members; results stay pri
   }
   expect((await db().from("organization_members").select("id").eq("organization_id", orgId)).data).toHaveLength(1)
 
-  // The admin adds an existing account and invites a new one.
+  // The admin invites people by email. Nobody is added: each person must accept first.
   await logIn(page, boss.email)
   await page.goto("/admin")
   await expect(page.getByText("You don't administer an organisation")).toHaveCount(0)
+  const decliner = await createUser("e2e-org-decliner")
+  const leaver = await createUser("e2e-org-leaver")
+  const noAccount = `e2e-no-account-${Date.now()}@example.com`
+  const bulkEmail = `e2e-bulk-${Date.now()}@example.com`
   expect((await page.request.post(members, { data: { email: "not-an-email" } })).status()).toBe(400)
-  expect((await page.request.post(members, { data: { email: member.email } })).status()).toBe(201)
-  const invitedEmail = `e2e-invited-${Date.now()}@example.com`
+  // The reply is the same whether or not the email has an account, so it can't be used to find out who does.
+  const hasAccount = await page.request.post(members, { data: { email: member.email } })
+  const hasNone = await page.request.post(members, { data: { email: noAccount } })
+  expect([hasAccount.status(), await hasAccount.json()]).toEqual([201, { ok: true }])
+  expect([hasNone.status(), await hasNone.json()]).toEqual([201, { ok: true }])
+  for (const email of [decliner.email, leaver.email]) expect((await page.request.post(members, { data: { email } })).status()).toBe(201)
   const bulk = await (
-    await page.request.post(`/api/admin/organizations/${orgId}/bulk-enroll`, { data: { rows: [{ email: invitedEmail, name: "Invited Person" }, { email: "no-name@example.com" }] } })
+    await page.request.post(`/api/admin/organizations/${orgId}/bulk-enroll`, { data: { rows: [{ email: bulkEmail }, { email: "not-an-email" }] } })
   ).json()
   expect(bulk).toMatchObject({ successful: 1, failed: 1 })
-  const list = (await (await page.request.get(members)).json()).members as { id: string; user_id: string; email: string; primary: boolean; role: string }[]
-  expect(list.map((m) => m.email).sort()).toEqual([boss.email, member.email, invitedEmail].sort())
-  const row = (email: string) => list.find((m) => m.email === email)!
+
+  type Listed = { members: { id: string; email: string }[]; pending: { id: string; email: string }[] }
+  const listed = async () => (await (await page.request.get(members)).json()) as Listed
+  let list = await listed()
+  expect(list.members.map((m) => m.email)).toEqual([boss.email])
+  expect(list.pending.map((p) => p.email).sort()).toEqual([member.email, noAccount, decliner.email, leaver.email, bulkEmail].sort())
+  // No account is created for an invited email.
+  expect(await canSignIn(noAccount)).toBe(false)
+  await expect.poll(() => emailSubjects(member.email)).toEqual(expect.arrayContaining([expect.stringMatching(/^You're invited to join E2E Clinic/)]))
+  // Inviting the same person again changes nothing and sends no second email.
+  expect((await page.request.post(members, { data: { email: member.email } })).status()).toBe(201)
+  expect((await emailSubjects(member.email)).filter((x) => x.startsWith("You're invited"))).toHaveLength(1)
+
+  // The admin can cancel an invitation.
+  expect((await page.request.delete(`${members}?invitationId=${list.pending.find((p) => p.email === noAccount)!.id}`)).status()).toBe(200)
+
+  // Someone else sees no invitation; an invited person is not a member, and not an admin, until they accept.
+  await op.goto("/account")
+  await expect(op.getByText("Organisation invitations")).toHaveCount(0)
+  const mp = await signedIn(member.email)
+  expect((await mp.request.get(members)).status()).toBe(403)
+  expect((await db().from("organization_members").select("id").eq("organization_id", orgId)).data).toHaveLength(1)
+
+  // Accept, decline and leave, on the Account page.
+  await mp.goto("/account")
+  await mp.getByRole("button", { name: /^Accept the invitation from E2E Clinic/ }).click()
+  await expect(mp.getByText("Organisation invitations")).toHaveCount(0)
+  await expect(mp.getByText("Organisations you belong to")).toBeVisible()
+  const dp = await signedIn(decliner.email)
+  await dp.goto("/account")
+  await dp.getByRole("button", { name: /^Decline the invitation from E2E Clinic/ }).click()
+  await expect(dp.getByText("Organisation invitations")).toHaveCount(0)
+  await expect(dp.getByText("Organisations you belong to")).toHaveCount(0)
+  const lp = await signedIn(leaver.email)
+  await lp.goto("/account")
+  await lp.getByRole("button", { name: /^Accept the invitation from E2E Clinic/ }).click()
+  await lp.getByRole("button", { name: /^Leave E2E Clinic/ }).click()
+  await expect(lp.getByText("Organisations you belong to")).toHaveCount(0)
+
+  list = await listed()
+  expect(list.members.map((m) => m.email).sort()).toEqual([boss.email, member.email].sort())
+  expect(list.pending.map((p) => p.email)).toEqual([bulkEmail])
+  const row = (email: string) => list.members.find((m) => m.email === email)!
 
   // An ordinary member is not an admin of it.
-  const mp = await signedIn(member.email)
   expect((await mp.request.get(members)).status()).toBe(403)
   expect((await mp.request.get(`/api/organizations/${orgId}/export`)).status()).toBe(403)
 
@@ -200,8 +247,7 @@ test("organisation admin tools: only its admins manage members; results stay pri
   expect((await page.request.post("/api/account/delete", { data: { email: boss.email } })).status()).toBe(200)
   expect((await db().from("organizations").select("id").eq("id", orgId)).data).toHaveLength(1)
 
-  // The new admin removes the invited person, then closes the organisation: 30 days' notice, can be cancelled.
-  expect((await mp.request.delete(`${members}?memberId=${row(invitedEmail).id}`)).status()).toBe(200)
+  // The new admin closes the organisation: 30 days' notice, can be cancelled. Open invitations go with it.
   const closing = await (await mp.request.post(`/api/organizations/${orgId}/closure`)).json()
   const days = (new Date(closing.closing_at).getTime() - Date.now()) / 86_400_000
   expect(days).toBeGreaterThan(29)

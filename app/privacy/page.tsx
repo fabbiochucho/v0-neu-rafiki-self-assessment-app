@@ -125,7 +125,9 @@ export default function PrivacyPage() {
           heading: "Sharing with your school or clinic",
           body: (
             <p>
-              If you belong to an organisation on NeuRafiki, it can&apos;t see your screenings. Where group reports are
+              An organisation can invite you by email, and you become a member only if you accept on your Account
+              page; you can leave there at any time. If you belong to an organisation on NeuRafiki, it can&apos;t see
+              your screenings. Where group reports are
               switched on for a school or clinic, you can choose, one screening at a time, to add a summary to its
               group totals: only the area and whether the indication was low, moderate or high. The organisation sees
               rounded totals, and only for an area that at least 10 people have shared. The totals are updated at

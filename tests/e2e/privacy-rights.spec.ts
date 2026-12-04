@@ -9,7 +9,7 @@ const TABLES = [
   "subscriptions", "payment_transactions", "check_ins", "appointments", "assessment_followup_schedules",
   "organization_members", "organization_result_shares", "kb_questions", "kb_feedback", "telegram_links",
   "telegram_link_codes", "ai_companion_usage", "account_admin_status", "account_notes", "account_tags",
-  "abuse_flags", "admin_audit_log", "staff_members", "feature_targets", "newsletter_subscribers",
+  "abuse_flags", "admin_audit_log", "staff_members", "feature_targets", "newsletter_subscribers", "organization_invitations",
 ] as const
 
 test("another account can't read or change your data; your export is complete; deleting removes it all", async ({ page, browser }) => {

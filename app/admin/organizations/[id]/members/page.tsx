@@ -20,6 +20,13 @@ interface Member {
   you: boolean
 }
 
+interface Pending {
+  id: string
+  email: string
+  role: UserRole
+  expires_at: string
+}
+
 const ROLES = Object.keys(ROLE_LABELS) as UserRole[]
 
 async function api(url: string, init?: RequestInit) {
@@ -32,9 +39,8 @@ async function api(url: string, init?: RequestInit) {
 export default function OrganizationMembersPage() {
   const orgId = useParams().id as string
   const url = `/api/admin/organizations/${orgId}/members`
-  const { data, error: loadError, mutate } = useSWR<{ members: Member[] }>(url, (u: string) => api(u))
+  const { data, error: loadError, mutate } = useSWR<{ members: Member[]; pending?: Pending[] }>(url, (u: string) => api(u))
   const [email, setEmail] = useState("")
-  const [name, setName] = useState("")
   const [role, setRole] = useState<UserRole>("member")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null)
@@ -68,20 +74,20 @@ export default function OrganizationMembersPage() {
         <CardHeader>
           <CardTitle>Invite a member</CardTitle>
           <CardDescription>
-            People who already have a NeuRafiki account are added straight away. Anyone new gets an email invitation.
+            The person gets an email and becomes a member only when they accept on their Account page. The invitation
+            ends after 30 days.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form
-            className="grid gap-4 sm:grid-cols-[1fr_1fr_12rem_auto] sm:items-end"
+            className="grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
             onSubmit={(e) => {
               e.preventDefault()
               run(
-                () => api(url, { method: "POST", body: JSON.stringify({ email, name, role }) }),
-                `${email} has been added.`,
+                () => api(url, { method: "POST", body: JSON.stringify({ email, role }) }),
+                `Invitation sent to ${email}.`,
               ).then(() => {
                 setEmail("")
-                setName("")
                 setRole("member")
               })
             }}
@@ -89,10 +95,6 @@ export default function OrganizationMembersPage() {
             <div className="space-y-1">
               <Label htmlFor="member-email">Email</Label>
               <Input id="member-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="member-name">Name (optional)</Label>
-              <Input id="member-name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="member-role">Role</Label>
@@ -110,7 +112,7 @@ export default function OrganizationMembersPage() {
               </select>
             </div>
             <Button type="submit" disabled={busy || !email}>
-              {busy ? "Adding..." : "Invite"}
+              {busy ? "Sending..." : "Invite"}
             </Button>
           </form>
         </CardContent>
@@ -179,6 +181,34 @@ export default function OrganizationMembersPage() {
           </Card>
         ))}
         {data && data.members.length === 0 && <p className="text-sm text-muted-foreground">No members yet.</p>}
+        {!!data?.pending?.length && (
+          <section aria-labelledby="pending-heading" className="space-y-2 pt-4">
+            <h2 id="pending-heading" className="text-xl font-semibold">
+              Invited, not yet accepted
+            </h2>
+            {data.pending.map((p) => (
+              <Card key={p.id}>
+                <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-medium break-all">{p.email}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {ROLE_LABELS[p.role]} · ends {new Date(p.expires_at).toLocaleDateString("en-GB")}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy}
+                    aria-label={`Cancel the invitation to ${p.email}`}
+                    onClick={() => run(() => api(`${url}?invitationId=${p.id}`, { method: "DELETE" }), "Invitation cancelled.")}
+                  >
+                    Cancel invitation
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </section>
+        )}
       </div>
     </div>
   )
