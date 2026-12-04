@@ -57,7 +57,15 @@ jobs:
 
       - name: Start local Supabase
         run: |
-          npx --yes supabase@3.5.0 start
+          # Starting its containers sometimes fails on a port clash on the runner; stop and try again.
+          started=0
+          for attempt in 1 2 3; do
+            if npx --yes supabase@3.5.0 start; then started=1; break; fi
+            echo "Supabase did not start (attempt $attempt); stopping and retrying"
+            npx --yes supabase@3.5.0 stop --no-backup || true
+            sleep 15
+          done
+          [ "$started" = 1 ]
           npx --yes supabase@3.5.0 status -o env > "$RUNNER_TEMP/sb.env"
           cut -d= -f1 "$RUNNER_TEMP/sb.env"
           . "$RUNNER_TEMP/sb.env"
