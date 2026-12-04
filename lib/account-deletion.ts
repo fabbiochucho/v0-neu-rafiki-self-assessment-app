@@ -15,6 +15,10 @@ export async function deleteAccountData(service: Service, uid: string): Promise<
   const { error: unassignError } = await service.from("profiles").update({ assigned_to: null }).eq("assigned_to", uid)
   if (unassignError) throw unassignError
 
+  // Feature switches set for this one person hold their id as text, so nothing cascades to them.
+  const { error: targetError } = await service.from("feature_targets").delete().eq("scope", "user").eq("scope_value", uid)
+  if (targetError) throw targetError
+
   const { error: authError } = await service.auth.admin.deleteUser(uid)
   if (authError) throw authError
 }
