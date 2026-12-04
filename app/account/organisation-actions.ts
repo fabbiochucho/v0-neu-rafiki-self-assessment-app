@@ -16,8 +16,10 @@ async function signedIn() {
 /** Accept or decline an invitation sent to the signed-in person's own email. */
 export async function answerInvitationAction(form: FormData) {
   const user = await signedIn()
-  if (!user) return
-  await answerInvitation(createServiceRoleClient(), user, String(form.get("id") ?? ""), form.get("answer") === "accept")
+  const answer = form.get("answer")
+  // Anything else does nothing: a missing answer must never count as a "no".
+  if (!user || (answer !== "accept" && answer !== "decline")) return
+  await answerInvitation(createServiceRoleClient(), user, String(form.get("id") ?? ""), answer === "accept")
   revalidatePath("/account")
 }
 

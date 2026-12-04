@@ -221,15 +221,23 @@ export default async function AccountPage() {
                     <span className="font-medium">{i.orgName}</span> invited you as {ROLE_LABELS[i.role].toLowerCase()}. Ends{" "}
                     {new Date(i.expiresAt).toLocaleDateString("en-GB")}.
                   </p>
-                  <form action={answerInvitationAction} className="flex gap-2">
-                    <input type="hidden" name="id" value={i.id} />
-                    <Button type="submit" name="answer" value="accept" size="sm" aria-label={`Accept the invitation from ${i.orgName}`}>
-                      Accept
-                    </Button>
-                    <Button type="submit" name="answer" value="decline" size="sm" variant="outline" aria-label={`Decline the invitation from ${i.orgName}`}>
-                      Decline
-                    </Button>
-                  </form>
+                  {/* One form per answer: a submit button's own value is not sent with a server action. */}
+                  <div className="flex gap-2">
+                    <form action={answerInvitationAction}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <input type="hidden" name="answer" value="accept" />
+                      <Button type="submit" size="sm" aria-label={`Accept the invitation from ${i.orgName}`}>
+                        Accept
+                      </Button>
+                    </form>
+                    <form action={answerInvitationAction}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <input type="hidden" name="answer" value="decline" />
+                      <Button type="submit" size="sm" variant="outline" aria-label={`Decline the invitation from ${i.orgName}`}>
+                        Decline
+                      </Button>
+                    </form>
+                  </div>
                 </div>
               ))}
             </CardContent>
