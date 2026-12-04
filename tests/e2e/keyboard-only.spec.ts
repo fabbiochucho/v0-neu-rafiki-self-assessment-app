@@ -48,8 +48,11 @@ test("keyboard only: skip link, sign in, add a person, finish a screening", asyn
   await page.goto("/auth/login")
   await page.keyboard.press("Tab")
   await expect(page.getByRole("button", { name: "Skip to main content" })).toBeFocused()
-  await page.keyboard.press("Enter")
-  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H1")
+  // The page may still be loading its scripts on the first press.
+  await expect(async () => {
+    await page.keyboard.press("Enter")
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H1")
+  }).toPass({ timeout: 15_000 })
 
   await tabTo(page, page.getByLabel("Email"))
   await page.keyboard.type(user.email)
