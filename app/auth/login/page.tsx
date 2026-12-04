@@ -42,7 +42,6 @@ function LoginForm() {
     setError(null)
 
     try {
-      console.log("[v0] Login attempt with email:", email)
 
       const supabase = createClient()
 
@@ -58,7 +57,6 @@ function LoginForm() {
         throw new Error(error.message || "Authentication failed")
       }
 
-      console.log("[v0] Supabase login successful")
 
       // If sign-up happened while email confirmation was pending, the
       // account_terms consent recorded there couldn't be inserted yet (no
@@ -85,7 +83,6 @@ function LoginForm() {
         }
       }
 
-      console.log("[v0] Login successful, redirecting to", redirectTo)
       router.push(redirectTo)
     } catch (error: unknown) {
       console.error("[v0] Login error:", error)
