@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto"
 import { createClient } from "@supabase/supabase-js"
-import type { Page } from "@playwright/test"
+import type { Browser, Page } from "@playwright/test"
 
 /** Generates a unique, throwaway email for each test run. */
 export function uniqueEmail(prefix: string) {
@@ -125,4 +125,19 @@ export async function emailSubjects(to: string): Promise<string[]> {
   const res = await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)
   const body = (await res.json()) as { messages?: { Subject: string }[] }
   return (body.messages ?? []).map((m) => m.Subject)
+}
+
+/** A staff member with this role, signed in to the staff panel with 2FA, in their own browser. */
+export async function staffPage(browser: Browser, role: "super_admin" | "support" | "finance" | "engineering" | "read_only" | "clinical_reviewer") {
+  const user = await createUser(`e2e-${role.replace("_", "-")}`)
+  const { error } = await db().from("staff_members").insert({ user_id: user.id, email: user.email, role, added_by: "e2e" })
+  if (error) throw new Error(`staffPage failed: ${error.message}`)
+  const page = await (await browser.newContext()).newPage()
+  await logIn(page, user.email)
+  await page.goto("/staff")
+  await page.waitForURL("**/staff/verify**")
+  await page.getByLabel("6-digit code").fill(totp(await page.locator("code").first().innerText()))
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("heading", { name: "Staff dashboard" }).waitFor()
+  return { ...user, page }
 }
