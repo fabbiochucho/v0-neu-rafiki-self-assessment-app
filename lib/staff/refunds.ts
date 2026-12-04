@@ -3,6 +3,7 @@
 import { createServiceRoleClient } from "@/lib/supabase/service"
 import type { Staff } from "@/lib/staff"
 import { logAdminAction } from "@/lib/staff/audit"
+import { flutterwaveBaseUrl } from "@/lib/payments/flutterwave"
 import type { ActionResult } from "@/lib/staff/user-actions"
 
 interface Tx {
@@ -27,7 +28,7 @@ export function refundAmount(tx: Pick<Tx, "amount">, requested: string): number 
 async function callProvider(tx: Tx, amount: number | null): Promise<{ ok: true; reference: string } | { ok: false; message: string }> {
   const key = process.env.FLUTTERWAVE_SECRET_KEY
   if (!key || !tx.flutterwave_transaction_id) return { ok: false, message: "No Flutterwave key or transaction ID for this payment." }
-  const res = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(tx.flutterwave_transaction_id)}/refund`, {
+  const res = await fetch(`${flutterwaveBaseUrl()}/transactions/${encodeURIComponent(tx.flutterwave_transaction_id)}/refund`, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(amount != null ? { amount } : {}),
