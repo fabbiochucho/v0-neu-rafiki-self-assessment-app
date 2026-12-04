@@ -116,7 +116,10 @@ export default function PrivacyPage() {
               account and billing. If you link the two, NeuRafiki sends ANDA a structured summary of a screening or
               check-in (for example the areas explored and options chosen), and only when you tick the sharing box for
               it. Raw screening answers and private notes are never shared. You can unlink at any time in your
-              account.
+              account. If you also use IMOYE, the daily-learning app that runs on ANDA accounts, your Connections
+              page shows a short summary from it (how many daily reports, attendance and learning targets) for
+              learners whose ANDA record is yours. NeuRafiki asks ANDA for it when you open that page and does not
+              store it.
             </p>
           ),
         },

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Heart, ArrowLeft } from "lucide-react"
 import { ConnectionsManager } from "./connections-manager"
+import { fetchAndaImoye } from "@/lib/federation/anda"
 
 /**
  * Lists the current user's linked Alliance account(s) and lets them manage
@@ -51,6 +52,13 @@ export default async function ConnectionsPage() {
   const hasAssessmentSyncLink = (linkedAccounts || []).some(
     (la) => la.status === "active" && la.scopes?.includes("assessment_sync"),
   )
+
+  // IMOYE, the daily-learning phone app on ANDA accounts: a short summary for
+  // learners whose ANDA record is this person's, fetched now and not stored.
+  const andaLink = (linkedAccounts || []).find((la) => la.status === "active" && la.remote_app === "alliance")
+  const imoye = andaLink ? await fetchAndaImoye({ localUserId: user.id, remoteUserId: andaLink.remote_user_id }) : []
+  const andaUrl = getSiblingAppUrl()
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
   return (
     <div className="min-h-screen bg-background">
@@ -104,6 +112,67 @@ export default async function ConnectionsPage() {
             siblingAppUrl={getSiblingAppUrl()}
           />
         )}
+
+        {imoye.length ? (
+          <section aria-labelledby="imoye-heading" className="mt-8 space-y-4">
+            <div>
+              <h2 id="imoye-heading" className="text-2xl font-bold">Daily learning (IMOYE)</h2>
+              <p className="text-muted-foreground">
+                A short summary from the IMOYE app, sent by your linked ANDA account each time you open this page.
+                NeuRafiki does not keep it, and it is not used in screenings or by the AI companion. Disconnect ANDA
+                above to stop it.
+              </p>
+            </div>
+            {imoye.map((l, i) => (
+              <Card key={i}>
+                <CardHeader>
+                  <CardTitle>{l.name}</CardTitle>
+                  <CardDescription>
+                    {l.reports_30_days
+                      ? `${l.reports_30_days} daily report${l.reports_30_days === 1 ? "" : "s"} in the last 30 days${l.last_report ? `, the latest on ${day(l.last_report)}` : ""}.`
+                      : "No daily reports in the last 30 days."}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {l.reports_30_days ? (
+                    <p>
+                      Attendance: {l.attendance.present} present, {l.attendance.late} late, {l.attendance.left_early} left
+                      early, {l.attendance.absent} absent.
+                    </p>
+                  ) : null}
+                  {l.working_on.length ? (
+                    <div>
+                      <h3 className="font-semibold">Working on</h3>
+                      <ul className="list-disc pl-6">
+                        {l.working_on.map((t, n) => (
+                          <li key={n}>{t}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {l.mastered.length ? (
+                    <div>
+                      <h3 className="font-semibold">Mastered</h3>
+                      <ul className="list-disc pl-6">
+                        {l.mastered.map((t, n) => (
+                          <li key={n}>{t}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {l.paused ? <p>{l.paused} paused.</p> : null}
+                </CardContent>
+              </Card>
+            ))}
+            {andaUrl ? (
+              <p>
+                <a href={`${andaUrl}/imoye/records`} className="underline">
+                  Read the full record on ANDA
+                </a>
+              </p>
+            ) : null}
+          </section>
+        ) : null}
       </div>
     </div>
   )
