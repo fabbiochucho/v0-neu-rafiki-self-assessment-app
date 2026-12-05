@@ -30,6 +30,8 @@ jobs:
       # The AI provider is tests/e2e/fake-ai.mjs on this machine.
       ANTHROPIC_API_KEY: e2e-not-a-real-key
       ANTHROPIC_BASE_URL: http://127.0.0.1:4010
+      # ANDA is tests/e2e/fake-anda.mjs on this machine. The signing key is made fresh in each run (below).
+      NEXT_PUBLIC_ANDA_APP_URL: http://127.0.0.1:4012
       # Emails go to a mail catcher (Mailpit) on this machine and nowhere else.
       SMTP_HOST: 127.0.0.1
       SMTP_PORT: 1025
@@ -100,6 +102,9 @@ jobs:
             -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 axllent/mailpit:v1.34
           node tests/e2e/fake-ai.mjs > "$RUNNER_TEMP/fake-ai.log" 2>&1 &
           node tests/e2e/fake-flutterwave.mjs > "$RUNNER_TEMP/fake-flutterwave.log" 2>&1 &
+          node tests/e2e/fake-anda.mjs > "$RUNNER_TEMP/fake-anda.log" 2>&1 &
+          # A throwaway key for signing requests to the stand-in ANDA; it exists only in this run.
+          echo "FEDERATION_PRIVATE_KEY=$(openssl genpkey -algorithm ed25519 | awk '{printf "%s\\n", $0}')" >> "$GITHUB_ENV"
 
       - name: Build and start the app
         run: |
@@ -114,7 +119,7 @@ jobs:
             tests/e2e/public-pages.spec.ts tests/e2e/admin-access-control.spec.ts tests/e2e/signup-consent-assessment.spec.ts \
             tests/e2e/staff-and-group-reports.spec.ts tests/e2e/payments-premium-email.spec.ts tests/e2e/companion-and-telegram.spec.ts \
             tests/e2e/approved-answers.spec.ts tests/e2e/signed-in-a11y.spec.ts tests/e2e/privacy-rights.spec.ts \
-            tests/e2e/staff-users-and-org-admin.spec.ts tests/e2e/staff-tools-and-translations.spec.ts tests/e2e/keyboard-only.spec.ts tests/e2e/payments-provider.spec.ts \
+            tests/e2e/staff-users-and-org-admin.spec.ts tests/e2e/staff-tools-and-translations.spec.ts tests/e2e/keyboard-only.spec.ts tests/e2e/payments-provider.spec.ts tests/e2e/imoye-summary.spec.ts \
             --trace retain-on-failure
 
       - name: Key rotation over the data the tests saved

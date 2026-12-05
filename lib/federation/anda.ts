@@ -76,6 +76,13 @@ export async function fetchAndaEntitlements(caller: Caller): Promise<AndaEntitle
 
 // ---- IMOYE (the daily-learning phone app that runs on ANDA accounts) ----------
 
+// The person switches this on themselves on the Connections page; linking ANDA for
+// screening sharing does not include it. Each time they switch it on, a dated row is
+// added to consents (scripts/047); switching it off or disconnecting ANDA revokes it.
+export const IMOYE_SCOPE = "imoye_summary"
+export const IMOYE_CONSENT_TYPE = "imoye_summary"
+export const IMOYE_CONSENT_VERSION = "1.0"
+
 export interface ImoyeLearnerSummary {
   name: string
   reports_30_days: number
@@ -117,7 +124,7 @@ export function parseImoyeSummary(body: unknown): ImoyeLearnerSummary[] {
  */
 export async function fetchAndaImoye(caller: Caller): Promise<ImoyeLearnerSummary[]> {
   try {
-    const res = await callAnda(caller, "imoye_summary", "/api/federation/imoye-summary")
+    const res = await callAnda(caller, IMOYE_SCOPE, "/api/federation/imoye-summary")
     return res.ok ? parseImoyeSummary(await res.json()) : []
   } catch {
     return []
