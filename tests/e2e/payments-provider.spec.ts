@@ -100,8 +100,31 @@ test("payments through the provider: only a verified, matching payment gives Pre
   expect((await fakeState()).refunds.filter((r) => r.id === String(id + 3))).toEqual([{ id: String(id + 3), amount: 2 }])
   const { data: log } = await db().from("admin_audit_log").select("after").eq("actor_id", finance.id).eq("action", "billing.refund")
   expect(log).toHaveLength(1)
-  expect(log![0].after).toMatchObject({ refund_amount: 2, partial: true })
+  expect(log![0].after).toMatchObject({ refund_amount: 2, partial: true, plan_ended: false })
+  // A part refund leaves the plan running.
+  expect(await sub(second.subscriptionId)).toEqual({ status: "active", tier: "premium" })
   // A refunded payment can't be refunded again.
   await fp.goto("/staff/payments?status=successful")
   await expect(fp.locator(`#rc-${paid.id}`)).toHaveCount(0)
+
+  // A full refund ends Premium at once.
+  const other = await createUser("e2e-full-refund")
+  const op = await (await browser.newContext()).newPage()
+  await logIn(op, other.email)
+  const res = await op.request.post("/api/payments/flutterwave/initialize", { data: { tier: "premium" } })
+  const third = (await res.json()) as { transactionRef: string; subscriptionId: string }
+  await flutterwaveSays({ id: id + 4, tx_ref: third.transactionRef, amount: 4.99, currency: "USD", status: "successful" })
+  await op.goto(`/api/payments/flutterwave/verify?status=successful&tx_ref=${third.transactionRef}&transaction_id=${id + 4}`)
+  await op.goto("/dashboard/followups")
+  await expect(op.getByRole("heading", { name: "Follow-up reminders is part of Premium" })).toHaveCount(0)
+  const whole = await tx(third.transactionRef)
+  await fp.goto("/staff/payments?status=successful")
+  const wholeRow = fp.locator("li", { has: fp.locator(`#rc-${whole.id}`) })
+  await wholeRow.locator("summary").click()
+  await fp.locator(`#rc-${whole.id}`).fill("REFUND")
+  await wholeRow.getByRole("button", { name: "Refund" }).click()
+  await expect(fp.getByText(/Refund of 4\.99 USD requested from Flutterwave\. Premium has ended for this account\./).first()).toBeVisible()
+  expect(await sub(third.subscriptionId)).toEqual({ status: "cancelled", tier: "premium" })
+  await op.goto("/dashboard/followups")
+  await expect(op.getByRole("heading", { name: "Follow-up reminders is part of Premium" })).toBeVisible()
 })
