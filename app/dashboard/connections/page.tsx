@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Heart, ArrowLeft } from "lucide-react"
 import { ConnectionsManager } from "./connections-manager"
-import { IMOYE_SCOPE, fetchAndaImoye } from "@/lib/federation/anda"
+import { IMOYE_CONSENT_TYPE, IMOYE_CONSENT_VERSION, fetchAndaImoye } from "@/lib/federation/anda"
 import { setImoyeSummary } from "./actions"
 
 /**
@@ -42,14 +42,14 @@ export default async function ConnectionsPage() {
           .order("created_at", { ascending: false }),
         supabase
           .from("consents")
-          .select("profile_id")
+          .select("profile_id, consent_type, version")
           .eq("user_id", user.id)
-          .eq("consent_type", "federation_sync")
+          .in("consent_type", ["federation_sync", IMOYE_CONSENT_TYPE])
           .is("revoked_at", null),
       ])
     : [{ data: null }, { data: null }, { data: null }]
 
-  const consentedProfileIds = new Set((consents || []).map((c) => c.profile_id))
+  const consentedProfileIds = new Set((consents || []).filter((c) => c.consent_type === "federation_sync").map((c) => c.profile_id))
   const hasAssessmentSyncLink = (linkedAccounts || []).some(
     (la) => la.status === "active" && la.scopes?.includes("assessment_sync"),
   )
@@ -58,7 +58,7 @@ export default async function ConnectionsPage() {
   // learners whose ANDA record is this person's, fetched now and not stored.
   // Nothing is asked of ANDA until the person switches it on below.
   const andaLink = (linkedAccounts || []).find((la) => la.status === "active" && la.remote_app === "alliance")
-  const imoyeOn = !!andaLink?.scopes?.includes(IMOYE_SCOPE)
+  const imoyeOn = (consents || []).some((c) => c.consent_type === IMOYE_CONSENT_TYPE && c.version === IMOYE_CONSENT_VERSION)
   const imoye = andaLink && imoyeOn ? await fetchAndaImoye({ localUserId: user.id, remoteUserId: andaLink.remote_user_id }) : []
   const andaUrl = getSiblingAppUrl()
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })

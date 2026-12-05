@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parseImoyeSummary, scopesWithImoye } from "@/lib/federation/anda"
-
-describe("scopesWithImoye", () => {
-  it("adds the permission once, removes it, and leaves the others alone", () => {
-    expect(scopesWithImoye(["assessment_sync"], true)).toEqual(["assessment_sync", "imoye_summary"])
-    expect(scopesWithImoye(["assessment_sync", "imoye_summary"], true)).toEqual(["assessment_sync", "imoye_summary"])
-    expect(scopesWithImoye(["imoye_summary", "assessment_sync"], false)).toEqual(["assessment_sync"])
-    expect(scopesWithImoye(null, false)).toEqual([])
-  })
-})
+import { parseImoyeSummary } from "@/lib/federation/anda"
 
 describe("parseImoyeSummary", () => {
   it("keeps the summary fields and drops everything else", () => {
