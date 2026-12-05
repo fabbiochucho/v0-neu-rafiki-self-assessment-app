@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import { redirect } from "next/navigation"
 import { notifyTelegram } from "@/lib/telegram/api"
 import { siteUrl } from "@/lib/newsletter"
@@ -21,7 +22,7 @@ async function answer(form: FormData) {
   if (!staff) return
   const id = String(form.get("id"))
   const text = String(form.get("answer") ?? "").trim().slice(0, 6000)
-  if (text.length < 10) redirect("/staff/questions?msg=Write%20an%20answer%20first.")
+  if (text.length < 10) redirect(`/staff/questions?msg=${staffMsg("Write an answer first.")}`)
   const db = createServiceRoleClient()
   const { data: q, error } = await db
     .from("kb_questions")
@@ -36,7 +37,7 @@ async function answer(form: FormData) {
     .eq("status", "escalated")
     .select("id, user_id, question, language")
     .single()
-  if (error || !q) redirect("/staff/questions?msg=Already%20answered%20or%20deleted.")
+  if (error || !q) redirect(`/staff/questions?msg=${staffMsg("Already answered or deleted.")}`)
   await logAdminAction(staff, "questions.answer", { type: "kb_question", id })
   // The email carries only a link: health questions and answers stay out of inboxes.
   const { data: u } = await db.auth.admin.getUserById(q.user_id)
@@ -55,7 +56,7 @@ async function answer(form: FormData) {
     const { data: src } = await db.from("kb_sources").insert(row).select("id").single()
     if (src) await indexSource(db, src.id, row.body)
   }
-  redirect("/staff/questions?msg=Answered.")
+  redirect(`/staff/questions?msg=${staffMsg("Answered.")}`)
 }
 
 export default async function QuestionsPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {

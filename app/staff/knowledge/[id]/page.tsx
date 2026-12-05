@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import { notFound, redirect } from "next/navigation"
 import { StaffPage } from "@/components/staff/staff-page"
 import { Button } from "@/components/ui/button"
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 120
 export const metadata = { title: "Source | NeuRafiki staff", robots: { index: false } }
 
-const back = (id: string, msg: string): never => redirect(`/staff/knowledge/${id}?msg=${encodeURIComponent(msg)}`)
+const back = (id: string, msg: string): never => redirect(`/staff/knowledge/${id}?msg=${staffMsg(msg)}`)
 const noteFrom = (form: FormData) => String(form.get("note") ?? "").trim().slice(0, 500)
 
 async function approve(form: FormData) {

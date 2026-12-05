@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { StaffPage, fieldClass } from "@/components/staff/staff-page"
@@ -36,7 +37,7 @@ type Tab = keyof typeof TABS
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function done(uid: string, tab: Tab, r: ActionResult): never {
-  redirect(`/staff/users/${uid}?tab=${tab}&msg=${encodeURIComponent(r.message)}`)
+  redirect(`/staff/users/${uid}?tab=${tab}&msg=${staffMsg(r.message)}`)
 }
 const field = (f: FormData, k: string) => String(f.get(k) ?? "").trim()
 

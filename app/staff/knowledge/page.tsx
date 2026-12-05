@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { StaffPage, fieldClass } from "@/components/staff/staff-page"
@@ -20,14 +21,14 @@ async function create(form: FormData) {
   const staff = await staffForAction("knowledge.edit")
   if (!staff) return
   const v = validateSource(form)
-  if (!v.ok) redirect(`/staff/knowledge?msg=${encodeURIComponent(v.error)}`)
+  if (!v.ok) redirect(`/staff/knowledge?msg=${staffMsg(v.error)}`)
   const db = createServiceRoleClient()
   const { data, error } = await db
     .from("kb_sources")
     .insert({ ...v.row, created_by: staff.userId, created_by_label: staff.email })
     .select("id")
     .single()
-  if (error || !data) redirect(`/staff/knowledge?msg=${encodeURIComponent(error?.message ?? "Couldn't save.")}`)
+  if (error || !data) redirect(`/staff/knowledge?msg=${staffMsg(error?.message ?? "Couldn't save.")}`)
   const idx = await indexSource(db, data.id, v.row.body)
   await logAdminAction(staff, "knowledge.create", { type: "kb_source", id: data.id, after: { key: v.row.key, ...idx } })
   redirect(`/staff/knowledge/${data.id}`)
@@ -48,7 +49,7 @@ async function indexMissing() {
     done++
   }
   await logAdminAction(staff, "knowledge.index_missing", { after: { indexed: done } })
-  redirect(`/staff/knowledge?msg=${encodeURIComponent(`Indexed ${done} source(s).`)}`)
+  redirect(`/staff/knowledge?msg=${staffMsg(`Indexed ${done} source(s).`)}`)
 }
 
 const STATUS_LABEL = (s: { status: string; review: string }) =>

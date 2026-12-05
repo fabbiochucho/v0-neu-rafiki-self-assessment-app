@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { StaffPage, fieldClass } from "@/components/staff/staff-page"
@@ -18,7 +19,7 @@ async function create(formData: FormData) {
   if (!staff) return
   const kind = String(formData.get("kind") ?? "")
   const title = String(formData.get("title") ?? "").trim().slice(0, 200)
-  if (!isContentKind(kind) || !title) redirect("/staff/content?msg=Give%20it%20a%20title.")
+  if (!isContentKind(kind) || !title) redirect(`/staff/content?msg=${staffMsg("Give it a title.")}`)
   const db = createServiceRoleClient()
   let slug = slugify(title) || "post"
   const { data: taken } = await db.from("content_items").select("id").eq("slug", slug).maybeSingle()
@@ -28,7 +29,7 @@ async function create(formData: FormData) {
     .insert({ kind, title, slug, author_email: staff.email, updated_by: staff.email })
     .select("id")
     .single()
-  if (error) redirect(`/staff/content?msg=${encodeURIComponent(error.message)}`)
+  if (error) redirect(`/staff/content?msg=${staffMsg(error.message)}`)
   await logAdminAction(staff, "content.create", { type: "content", id: data.id, after: { kind, title, slug } })
   redirect(`/staff/content/${data.id}`)
 }
