@@ -5,7 +5,14 @@
 import type { createServiceRoleClient } from "@/lib/supabase/service"
 import { timingSafeEqual } from "node:crypto"
 
-const FLUTTERWAVE_BASE_URL = "https://api.flutterwave.com/v3"
+/**
+ * Where Flutterwave is. Always the real API, except in the end-to-end tests, which point
+ * FLUTTERWAVE_TEST_BASE_URL at a stand-in on the same machine. Anything that is not this
+ * machine is ignored, so a wrong setting can never send the secret key somewhere else.
+ */
+export function flutterwaveBaseUrl(override = process.env.FLUTTERWAVE_TEST_BASE_URL): string {
+  return override && /^http:\/\/127\.0\.0\.1:\d+$/.test(override) ? `${override}/v3` : "https://api.flutterwave.com/v3"
+}
 
 /**
  * Constant-time comparison for the Flutterwave webhook's `verif-hash`
@@ -51,7 +58,7 @@ export async function initializeFlutterwavePayment(
   }
 
   try {
-    const response = await fetch(`${FLUTTERWAVE_BASE_URL}/payments`, {
+    const response = await fetch(`${flutterwaveBaseUrl()}/payments`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secretKey}`,
@@ -95,7 +102,7 @@ export async function verifyFlutterwaveTransaction(transactionId: string): Promi
   }
 
   try {
-    const response = await fetch(`${FLUTTERWAVE_BASE_URL}/transactions/${transactionId}/verify`, {
+    const response = await fetch(`${flutterwaveBaseUrl()}/transactions/${transactionId}/verify`, {
       headers: { Authorization: `Bearer ${secretKey}` },
     })
 

@@ -23,6 +23,8 @@ jobs:
       # Having a key makes Premium enforced. The tests never start a real payment.
       FLUTTERWAVE_SECRET_KEY: e2e-not-a-real-key
       FLUTTERWAVE_SECRET_HASH: e2e-webhook-hash-not-real
+      # Payments go to tests/e2e/fake-flutterwave.mjs on this machine. Only a 127.0.0.1 address is honoured.
+      FLUTTERWAVE_TEST_BASE_URL: http://127.0.0.1:4011
       # No bot token: nothing is ever sent to Telegram.
       TELEGRAM_WEBHOOK_SECRET: e2e-telegram-secret-not-real
       # The AI provider is tests/e2e/fake-ai.mjs on this machine.
@@ -55,7 +57,15 @@ jobs:
 
       - name: Start local Supabase
         run: |
-          npx --yes supabase@3.5.0 start
+          # Starting its containers sometimes fails on a port clash on the runner; stop and try again.
+          started=0
+          for attempt in 1 2 3; do
+            if npx --yes supabase@3.5.0 start; then started=1; break; fi
+            echo "Supabase did not start (attempt $attempt); stopping and retrying"
+            npx --yes supabase@3.5.0 stop --no-backup || true
+            sleep 15
+          done
+          [ "$started" = 1 ]
           npx --yes supabase@3.5.0 status -o env > "$RUNNER_TEMP/sb.env"
           cut -d= -f1 "$RUNNER_TEMP/sb.env"
           . "$RUNNER_TEMP/sb.env"
@@ -89,6 +99,7 @@ jobs:
           docker run -d --name mailpit -p 1025:1025 -p 8025:8025 \
             -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 axllent/mailpit:v1.34
           node tests/e2e/fake-ai.mjs > "$RUNNER_TEMP/fake-ai.log" 2>&1 &
+          node tests/e2e/fake-flutterwave.mjs > "$RUNNER_TEMP/fake-flutterwave.log" 2>&1 &
 
       - name: Build and start the app
         run: |
@@ -103,7 +114,7 @@ jobs:
             tests/e2e/public-pages.spec.ts tests/e2e/admin-access-control.spec.ts tests/e2e/signup-consent-assessment.spec.ts \
             tests/e2e/staff-and-group-reports.spec.ts tests/e2e/payments-premium-email.spec.ts tests/e2e/companion-and-telegram.spec.ts \
             tests/e2e/approved-answers.spec.ts tests/e2e/signed-in-a11y.spec.ts tests/e2e/privacy-rights.spec.ts \
-            tests/e2e/staff-users-and-org-admin.spec.ts tests/e2e/staff-tools-and-translations.spec.ts tests/e2e/keyboard-only.spec.ts \
+            tests/e2e/staff-users-and-org-admin.spec.ts tests/e2e/staff-tools-and-translations.spec.ts tests/e2e/keyboard-only.spec.ts tests/e2e/payments-provider.spec.ts \
             --trace retain-on-failure
 
       - name: Key rotation over the data the tests saved

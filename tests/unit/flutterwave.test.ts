@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { signatureMatches, transactionMatchesRecord } from "@/lib/payments/flutterwave"
+import { flutterwaveBaseUrl, signatureMatches, transactionMatchesRecord } from "@/lib/payments/flutterwave"
+
+describe("flutterwaveBaseUrl", () => {
+  it("is the real API unless the override is this machine", () => {
+    const real = "https://api.flutterwave.com/v3"
+    expect(flutterwaveBaseUrl(undefined)).toBe(real)
+    expect(flutterwaveBaseUrl("http://127.0.0.1:4011")).toBe("http://127.0.0.1:4011/v3")
+    for (const bad of ["https://evil.example", "http://127.0.0.1:4011.evil.example", "http://127.0.0.1:4011/x", "http://localhost.evil.example:80", ""]) {
+      expect(flutterwaveBaseUrl(bad)).toBe(real)
+    }
+  })
+})
 
 describe("transactionMatchesRecord", () => {
   const recorded = { tx_ref: "NEURAFIKI-SUB-123", amount: 4.99, currency: "USD" }

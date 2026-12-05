@@ -35,8 +35,9 @@ export async function POST(request: Request) {
     const transactionRef = `NEURAFIKI-SUB-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
     const appUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
 
-    // Create subscription record (RLS: subscriptions_insert_own allows this)
-    const { data: subscription, error: subError } = await supabase
+    // Plan rows are written only by the server (migration 046): people can't insert their own.
+    const service = createServiceRoleClient()
+    const { data: subscription, error: subError } = await service
       .from("subscriptions")
       .insert({
         user_id: user.id,
@@ -53,7 +54,6 @@ export async function POST(request: Request) {
 
     // payment_transactions has no anon/user insert policy by design — write
     // it with the service role client instead of relaxing RLS.
-    const service = createServiceRoleClient()
 
     const { error: txError } = await service.from("payment_transactions").insert({
       subscription_id: subscription.id,

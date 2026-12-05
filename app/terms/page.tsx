@@ -69,7 +69,8 @@ export default function TermsPage() {
               <li>
                 Refunds: if you&apos;re not happy with a plan, email {email} within 14 days of paying and we&apos;ll refund
                 that payment in full. After 14 days payments aren&apos;t refunded, but the plan keeps working until the end
-                of the period you paid for. A payment taken by mistake, such as a double charge, is always refunded.
+                of the period you paid for. A payment taken by mistake, such as a double charge, is always refunded. When a
+                payment is refunded in full, the plan it paid for ends straight away.
               </li>
               <li>For other billing questions, email {email}.</li>
             </ul>

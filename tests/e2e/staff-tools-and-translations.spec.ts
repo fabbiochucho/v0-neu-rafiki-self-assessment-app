@@ -56,6 +56,16 @@ test("staff team, notes, tags and bulk actions: only the right role, every chang
   await says(sp, "Note deleted.")
   expect((await db().from("account_notes").select("id").eq("user_id", person.id)).data).toEqual([])
 
+  // A link from outside can't put its own words in the panel's status line.
+  await sp.goto(`${notesUrl}&msg=Call+0800+e2e+now`)
+  await expect(sp.locator("#n-body")).toBeVisible()
+  await expect(sp.getByText(/0800/)).toHaveCount(0)
+  // Nor on the public sign-in error page.
+  await sp.goto("/auth/error?error=Call+0800+e2e+now")
+  await expect(sp.getByRole("heading", { name: "Authentication Error" })).toBeVisible()
+  await expect(sp.getByText(/0800/)).toHaveCount(0)
+  await sp.goto(notesUrl)
+
   const tags = async (uid: string) => ((await db().from("account_tags").select("tag").eq("user_id", uid)).data ?? []).map((t) => t.tag)
   await sp.locator("#t-new").fill("Not_Allowed!")
   await sp.getByRole("button", { name: "Add", exact: true }).click()

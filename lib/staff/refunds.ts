@@ -1,8 +1,11 @@
 // Full or partial refunds of a successful payment through Flutterwave (NeuRafiki's only provider).
 // Recorded on the transaction (scripts/030) and in the audit log. Server-only.
+// A full refund ends the plan that payment bought, at once (owner decision, 5 December 2026);
+// a part refund leaves it running. The terms say so.
 import { createServiceRoleClient } from "@/lib/supabase/service"
 import type { Staff } from "@/lib/staff"
 import { logAdminAction } from "@/lib/staff/audit"
+import { flutterwaveBaseUrl } from "@/lib/payments/flutterwave"
 import type { ActionResult } from "@/lib/staff/user-actions"
 
 interface Tx {
@@ -13,6 +16,7 @@ interface Tx {
   flutterwave_transaction_id: string | null
   transaction_id: string | null
   refunded_at: string | null
+  subscription_id: string | null
 }
 
 /** Amount in currency units; null means refund the whole payment. Rejects anything above the payment. */
@@ -27,7 +31,7 @@ export function refundAmount(tx: Pick<Tx, "amount">, requested: string): number 
 async function callProvider(tx: Tx, amount: number | null): Promise<{ ok: true; reference: string } | { ok: false; message: string }> {
   const key = process.env.FLUTTERWAVE_SECRET_KEY
   if (!key || !tx.flutterwave_transaction_id) return { ok: false, message: "No Flutterwave key or transaction ID for this payment." }
-  const res = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(tx.flutterwave_transaction_id)}/refund`, {
+  const res = await fetch(`${flutterwaveBaseUrl()}/transactions/${encodeURIComponent(tx.flutterwave_transaction_id)}/refund`, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(amount != null ? { amount } : {}),
@@ -42,7 +46,7 @@ export async function refundPayment(staff: Staff, txId: string, requested: strin
   const db = createServiceRoleClient()
   const { data: tx } = await db
     .from("payment_transactions")
-    .select("id, amount, currency, status, flutterwave_transaction_id, transaction_id, refunded_at")
+    .select("id, amount, currency, status, flutterwave_transaction_id, transaction_id, refunded_at, subscription_id")
     .eq("id", txId)
     .maybeSingle<Tx>()
   if (!tx) return { ok: false, message: "Payment not found." }
@@ -59,11 +63,26 @@ export async function refundPayment(staff: Staff, txId: string, requested: strin
     .update({ refunded_at: new Date().toISOString(), refund_amount: refunded, refund_reference: result.reference, refunded_by: staff.email })
     .eq("id", tx.id)
   if (error) console.error("Refund sent but not recorded:", tx.id, error)
+  const full = refunded >= Number(tx.amount)
+  let planEnded = false
+  if (full && tx.subscription_id) {
+    const { data: ended, error: endError } = await db
+      .from("subscriptions")
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", tx.subscription_id)
+      .eq("status", "active")
+      .select("id")
+    if (endError) console.error("Refund sent but the plan was not ended:", tx.subscription_id, endError)
+    planEnded = !!ended?.length
+  }
   await logAdminAction(staff, "billing.refund", {
     type: "payment_transaction",
     id: tx.id,
     before: { status: tx.status, amount: tx.amount, currency: tx.currency },
-    after: { refund_amount: refunded, partial: amount != null && amount < Number(tx.amount), provider: "flutterwave", reference: result.reference },
+    after: { refund_amount: refunded, partial: !full, plan_ended: planEnded, provider: "flutterwave", reference: result.reference },
   })
-  return { ok: true, message: `Refund of ${refunded} ${tx.currency ?? ""} requested from Flutterwave.` }
+  return {
+    ok: true,
+    message: `Refund of ${refunded} ${tx.currency ?? ""} requested from Flutterwave.${planEnded ? " Premium has ended for this account." : full ? "" : " Part refund: the plan keeps running."}`,
+  }
 }

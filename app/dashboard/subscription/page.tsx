@@ -23,7 +23,7 @@ function SubscriptionStatusBanner() {
 
   if (success === "payment_completed") {
     return (
-      <div className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg text-sm">
+      <div role="status" className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg text-sm">
         Payment completed successfully. Your subscription has been updated.
       </div>
     )
@@ -31,8 +31,13 @@ function SubscriptionStatusBanner() {
 
   if (error) {
     return (
-      <div className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive">
-        There was a problem processing your payment ({error.replace(/_/g, " ")}). Please try again.
+      // One fixed message: the text in the web address is never shown, so a link can't put words on this page.
+      <div role="alert" className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive">
+        We couldn&apos;t confirm that payment, so your plan hasn&apos;t changed. If money left your account,{" "}
+        <a href="/contact" className="underline">
+          contact us
+        </a>{" "}
+        and we&apos;ll put it right. Otherwise, please try again.
       </div>
     )
   }
@@ -64,10 +69,14 @@ export default function SubscriptionPage() {
         .select("tier, status, renewal_date")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
+        .limit(50)
 
-      setSubscription(data)
+      // Show the plan that is paid up, if there is one; a newer unfinished payment doesn't replace it.
+      const rows = (data ?? []) as SubscriptionRow[]
+      const current = rows.find(
+        (r) => r.status === "active" && r.tier === "premium" && (!r.renewal_date || new Date(r.renewal_date).getTime() > Date.now()),
+      )
+      setSubscription(current ?? rows[0] ?? null)
       setLoading(false)
     }
     load()

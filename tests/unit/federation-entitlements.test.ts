@@ -13,6 +13,8 @@ vi.mock("@/lib/supabase/service", () => ({
         order: () => b,
         limit: () => b,
         maybeSingle: () => Promise.resolve({ data: table === "linked_accounts" ? db.link : db.sub, error: null }),
+        // getPlan reads every active plan row, so the query itself is awaited.
+        then: (resolve: (v: unknown) => void) => resolve({ data: db.sub ? [db.sub] : [], error: null }),
       }
       return b
     }
