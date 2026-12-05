@@ -69,10 +69,14 @@ export default function SubscriptionPage() {
         .select("tier, status, renewal_date")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
+        .limit(50)
 
-      setSubscription(data)
+      // Show the plan that is paid up, if there is one; a newer unfinished payment doesn't replace it.
+      const rows = (data ?? []) as SubscriptionRow[]
+      const current = rows.find(
+        (r) => r.status === "active" && r.tier === "premium" && (!r.renewal_date || new Date(r.renewal_date).getTime() > Date.now()),
+      )
+      setSubscription(current ?? rows[0] ?? null)
       setLoading(false)
     }
     load()

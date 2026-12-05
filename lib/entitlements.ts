@@ -27,16 +27,18 @@ export function isPaidUp(sub: { tier?: string | null; status?: string | null; re
   return sub?.status === "active" && sub.tier === "premium" && (!sub.renewal_date || new Date(sub.renewal_date).getTime() > now)
 }
 
-/** Same rule as app/dashboard/subscription: the latest row decides, premium only while paid up. */
+/**
+ * Premium while any paid-up plan row exists. Not "the newest row": starting another payment adds a
+ * pending row, and that must not take away a month already paid for.
+ */
 export async function getPlan(supabase: SupabaseClient, userId: string): Promise<Plan> {
   const { data } = await supabase
     .from("subscriptions")
     .select("tier, status, renewal_date")
     .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  return isPaidUp(data) ? "premium" : "free"
+    .eq("status", "active")
+    .eq("tier", "premium")
+  return (data ?? []).some((row) => isPaidUp(row)) ? "premium" : "free"
 }
 
 /**

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test"
-import { createUser, db, logIn, seedScreening, staffPage } from "./helpers"
+import { createClient } from "@supabase/supabase-js"
+import { TEST_PASSWORD, createUser, db, logIn, seedScreening, staffPage } from "./helpers"
 
 // Starting a payment, coming back from the checkout, and a refund, against a stand-in for
 // Flutterwave on this machine (tests/e2e/fake-flutterwave.mjs). No money is involved.
@@ -66,6 +67,23 @@ test("payments through the provider: only a verified, matching payment gives Pre
   expect(await comeBack(`status=successful&tx_ref=${second.transactionRef}&transaction_id=${id + 3}`)).toContain("success=payment_completed")
   expect(await sub(second.subscriptionId)).toEqual({ status: "active", tier: "premium" })
   expect((await tx(second.transactionRef)).status).toBe("successful")
+
+  // Starting another payment and leaving it unfinished doesn't take away the month already paid for.
+  await page.goto("/dashboard/followups")
+  await expect(page.getByRole("heading", { name: "Follow-up reminders is part of Premium" })).toHaveCount(0)
+  await start()
+  await page.goto("/dashboard/followups")
+  await expect(page.getByRole("heading", { name: "Follow-up reminders is part of Premium" })).toHaveCount(0)
+  await page.goto("/dashboard/subscription")
+  await expect(page.getByText(/Status: active/)).toBeVisible()
+
+  // Nobody can give themselves a plan by writing to the database directly.
+  const cheat = await createUser("e2e-self-premium")
+  const direct = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } })
+  expect((await direct.auth.signInWithPassword({ email: cheat.email, password: TEST_PASSWORD })).error).toBeNull()
+  expect((await direct.from("subscriptions").insert({ user_id: cheat.id, tier: "premium" })).error).not.toBeNull()
+  expect((await direct.from("subscriptions").update({ status: "active" }).eq("user_id", user.id)).error).not.toBeNull()
+  expect((await db().from("subscriptions").select("id").eq("user_id", cheat.id)).data).toEqual([])
 
   // Refund by finance: part of the payment, sent to the provider once, recorded and logged.
   const paid = await tx(second.transactionRef)
