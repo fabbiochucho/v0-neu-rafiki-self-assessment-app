@@ -1,4 +1,4 @@
-// Content-Security-Policy built per request in middleware.ts. Scripts must
+// Content-Security-Policy built per request in proxy.ts. Scripts must
 // carry this request's nonce; 'strict-dynamic' lets those scripts load the
 // rest (Next.js chunks, Vercel Analytics, Cloudflare Turnstile), so no inline
 // script runs unless the server stamped it.

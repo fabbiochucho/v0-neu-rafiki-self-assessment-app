@@ -59,6 +59,7 @@ export function ConnectionsManager({
         throw new Error(body.error || "Failed to start connection")
       }
       const { token } = await response.json()
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- goes to ANDA, another site
       window.location.href = `${siblingAppUrl}/connect?token=${encodeURIComponent(token)}`
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to start connection")

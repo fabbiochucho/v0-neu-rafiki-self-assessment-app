@@ -1,7 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config"
 
 // Security headers on every response. The Content-Security-Policy is set
-// per request in middleware.ts (it carries a nonce).
+// per request in proxy.ts (it carries a nonce).
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -18,9 +18,6 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
   typescript: {
     ignoreBuildErrors: false,
   },
@@ -29,8 +26,8 @@ const nextConfig = {
   },
 }
 
-// Wraps the build with Sentry's webpack plugin (client config injection,
-// source map upload). Source map upload only activates when SENTRY_ORG /
+// Wraps the build with Sentry's build plugin (source map upload).
+// Source map upload only activates when SENTRY_ORG /
 // SENTRY_PROJECT / SENTRY_AUTH_TOKEN are set; without them this plugin is a
 // harmless passthrough, so it's safe to ship before those secrets exist.
 export default withSentryConfig(nextConfig, {

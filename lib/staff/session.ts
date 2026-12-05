@@ -1,7 +1,7 @@
 // Idle timeout for the admin panel. After 2FA, /api/staff/session sets a signed cookie holding
 // the user id and the time of the last admin request; each staff page view renews it while it's
 // fresh. After IDLE_MS without activity the panel asks for the 2FA code again.
-// Web Crypto only, so middleware (edge) and server code can both use it.
+// Web Crypto only, so proxy.ts and server code can both use it.
 
 export const ADMIN_COOKIE = "neurafiki_staff_active"
 export const IDLE_MS = 30 * 60 * 1000
