@@ -77,10 +77,12 @@ export async function validateFormData<T>(schema: z.ZodSchema, data: unknown): P
 
 // Contact form schema
 export const contactSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  subject: z.string().min(3, "Subject must be at least 3 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
+  email: z.string().email("Invalid email address").max(254, "Email is too long"),
+  subject: z.string().min(3, "Subject must be at least 3 characters").max(150, "Subject is too long"),
   message: z.string().min(10, "Message must be at least 10 characters").max(5000, "Message is too long"),
+  // A box people never see. Scripts that fill every field give themselves away (app/api/contact).
+  website: z.string().max(200).optional(),
 })
 
 // Export types

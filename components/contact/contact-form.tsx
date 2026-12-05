@@ -8,7 +8,7 @@ import { contactSchema } from "@/lib/validation/forms"
 import { Loader2, CheckCircle2 } from "lucide-react"
 
 export function ContactForm() {
-  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" })
+  const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "", website: "" })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -66,6 +66,17 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Bot trap: hidden from everyone, including screen readers and the keyboard. */}
+      <input
+        type="text"
+        name="website"
+        value={formData.website}
+        onChange={handleChange("website")}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        hidden
+      />
       <ValidatedInput
         label="Name"
         required
