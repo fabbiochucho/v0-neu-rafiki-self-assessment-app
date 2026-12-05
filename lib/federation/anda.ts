@@ -76,6 +76,18 @@ export async function fetchAndaEntitlements(caller: Caller): Promise<AndaEntitle
 
 // ---- IMOYE (the daily-learning phone app that runs on ANDA accounts) ----------
 
+// The person switches this on themselves on the Connections page; linking ANDA for
+// screening sharing does not include it. Kept in the link's scopes.
+// ponytail: the link row is the only record (no dated consent row); add a consents
+// row of its own if the DPO wants the date each person agreed.
+export const IMOYE_SCOPE = "imoye_summary"
+
+/** The scopes a link should hold after the person switches the IMOYE summary on or off. */
+export const scopesWithImoye = (scopes: string[] | null, on: boolean) => [
+  ...(scopes ?? []).filter((s) => s !== IMOYE_SCOPE),
+  ...(on ? [IMOYE_SCOPE] : []),
+]
+
 export interface ImoyeLearnerSummary {
   name: string
   reports_30_days: number
@@ -117,7 +129,7 @@ export function parseImoyeSummary(body: unknown): ImoyeLearnerSummary[] {
  */
 export async function fetchAndaImoye(caller: Caller): Promise<ImoyeLearnerSummary[]> {
   try {
-    const res = await callAnda(caller, "imoye_summary", "/api/federation/imoye-summary")
+    const res = await callAnda(caller, IMOYE_SCOPE, "/api/federation/imoye-summary")
     return res.ok ? parseImoyeSummary(await res.json()) : []
   } catch {
     return []

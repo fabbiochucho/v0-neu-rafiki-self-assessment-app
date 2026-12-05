@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Heart, ArrowLeft } from "lucide-react"
 import { ConnectionsManager } from "./connections-manager"
-import { fetchAndaImoye } from "@/lib/federation/anda"
+import { IMOYE_SCOPE, fetchAndaImoye } from "@/lib/federation/anda"
+import { setImoyeSummary } from "./actions"
 
 /**
  * Lists the current user's linked Alliance account(s) and lets them manage
@@ -55,8 +56,10 @@ export default async function ConnectionsPage() {
 
   // IMOYE, the daily-learning phone app on ANDA accounts: a short summary for
   // learners whose ANDA record is this person's, fetched now and not stored.
+  // Nothing is asked of ANDA until the person switches it on below.
   const andaLink = (linkedAccounts || []).find((la) => la.status === "active" && la.remote_app === "alliance")
-  const imoye = andaLink ? await fetchAndaImoye({ localUserId: user.id, remoteUserId: andaLink.remote_user_id }) : []
+  const imoyeOn = !!andaLink?.scopes?.includes(IMOYE_SCOPE)
+  const imoye = andaLink && imoyeOn ? await fetchAndaImoye({ localUserId: user.id, remoteUserId: andaLink.remote_user_id }) : []
   const andaUrl = getSiblingAppUrl()
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
@@ -113,16 +116,24 @@ export default async function ConnectionsPage() {
           />
         )}
 
-        {imoye.length ? (
+        {andaLink ? (
           <section aria-labelledby="imoye-heading" className="mt-8 space-y-4">
             <div>
               <h2 id="imoye-heading" className="text-2xl font-bold">Daily learning (IMOYE)</h2>
               <p className="text-muted-foreground">
-                A short summary from the IMOYE app, sent by your linked ANDA account each time you open this page.
-                NeuRafiki does not keep it, and it is not used in screenings or by the AI companion. Disconnect ANDA
-                above to stop it.
+                If you use the IMOYE app on your ANDA account, this page can show a short summary from it: how many
+                daily reports, attendance and learning targets for each learner. When it is switched on, NeuRafiki
+                asks ANDA for it each time you open this page. NeuRafiki does not keep it, and it is not used in
+                screenings or by the AI companion.
               </p>
             </div>
+            <form action={setImoyeSummary}>
+              <input type="hidden" name="show" value={imoyeOn ? "no" : "yes"} />
+              <Button type="submit" variant={imoyeOn ? "outline" : "default"}>
+                {imoyeOn ? "Stop showing my IMOYE summary" : "Show my IMOYE summary here"}
+              </Button>
+            </form>
+            {imoyeOn && !imoye.length ? <p>ANDA has no IMOYE summary to show for this account right now.</p> : null}
             {imoye.map((l, i) => (
               <Card key={i}>
                 <CardHeader>
