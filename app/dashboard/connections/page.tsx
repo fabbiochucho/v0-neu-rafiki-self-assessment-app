@@ -119,9 +119,9 @@ export default async function ConnectionsPage() {
         {andaLink ? (
           <section aria-labelledby="imoye-heading" className="mt-8 space-y-4">
             <div>
-              <h2 id="imoye-heading" className="text-2xl font-bold">Daily learning (IMOYE)</h2>
+              <h2 id="imoye-heading" className="text-2xl font-bold">Daily learning (ÌMÒYE)</h2>
               <p className="text-muted-foreground">
-                If you use the IMOYE app on your ANDA account, this page can show a short summary from it: how many
+                If you use the ÌMÒYE app on your ANDA account, this page can show a short summary from it: how many
                 daily reports, attendance and learning targets for each learner. When it is switched on, NeuRafiki
                 asks ANDA for it each time you open this page. NeuRafiki does not keep it, and it is not used in
                 screenings or by the AI companion.
@@ -130,10 +130,10 @@ export default async function ConnectionsPage() {
             <form action={setImoyeSummary}>
               <input type="hidden" name="show" value={imoyeOn ? "no" : "yes"} />
               <Button type="submit" variant={imoyeOn ? "outline" : "default"}>
-                {imoyeOn ? "Stop showing my IMOYE summary" : "Show my IMOYE summary here"}
+                {imoyeOn ? "Stop showing my ÌMÒYE summary" : "Show my ÌMÒYE summary here"}
               </Button>
             </form>
-            {imoyeOn && !imoye.length ? <p>ANDA has no IMOYE summary to show for this account right now.</p> : null}
+            {imoyeOn && !imoye.length ? <p>ANDA has no ÌMÒYE summary to show for this account right now.</p> : null}
             {imoye.map((l, i) => (
               <Card key={i}>
                 <CardHeader>

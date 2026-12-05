@@ -9,7 +9,7 @@ type Claims = { scope: string; requesting_user_id: string; target_remote_user_id
 const callsFor = async (remote: string) =>
   ((await (await fetch(`${FAKE}/e2e/state`)).json()) as { calls: Claims[] }).calls.filter((c) => c.target_remote_user_id === remote)
 
-test("IMOYE summary: nothing is asked of ANDA until it is switched on; the agreement is dated and can be withdrawn", async ({ page }) => {
+test("ÌMÒYE summary: nothing is asked of ANDA until it is switched on; the agreement is dated and can be withdrawn", async ({ page }) => {
   test.setTimeout(120_000)
   const user = await createUser("e2e-imoye")
   const remote = randomUUID()
@@ -24,14 +24,14 @@ test("IMOYE summary: nothing is asked of ANDA until it is switched on; the agree
   // Linked for screening sharing only: the section explains, shows nothing, and ANDA is not asked.
   await logIn(page, user.email)
   await page.goto("/dashboard/connections")
-  await expect(page.getByRole("heading", { name: "Daily learning (IMOYE)" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Daily learning (ÌMÒYE)" })).toBeVisible()
   await expect(summary).toHaveCount(0)
   expect(await callsFor(remote)).toEqual([])
   expect(await agreements()).toEqual([])
 
   // Switched on: the summary shows, trimmed to the known fields, and the agreement has a date.
   const before = Date.now()
-  await page.getByRole("button", { name: "Show my IMOYE summary here" }).click()
+  await page.getByRole("button", { name: "Show my ÌMÒYE summary here" }).click()
   await expect(summary).toBeVisible()
   await expect(page.getByText("E2E Learner")).toBeVisible()
   await expect(page.getByText("3 daily reports in the last 30 days, the latest on 3 Dec 2026.")).toBeVisible()
@@ -46,8 +46,8 @@ test("IMOYE summary: nothing is asked of ANDA until it is switched on; the agree
   expect(Math.abs(new Date(on[0].granted_at).getTime() - before)).toBeLessThan(120_000)
 
   // Switched off: the summary goes, the row is kept and marked withdrawn, and ANDA is not asked again.
-  await page.getByRole("button", { name: "Stop showing my IMOYE summary" }).click()
-  await expect(page.getByRole("button", { name: "Show my IMOYE summary here" })).toBeVisible()
+  await page.getByRole("button", { name: "Stop showing my ÌMÒYE summary" }).click()
+  await expect(page.getByRole("button", { name: "Show my ÌMÒYE summary here" })).toBeVisible()
   await expect(summary).toHaveCount(0)
   const off = await agreements()
   expect(off).toHaveLength(1)
@@ -58,10 +58,10 @@ test("IMOYE summary: nothing is asked of ANDA until it is switched on; the agree
   expect((await callsFor(remote)).length).toBe(askedSoFar)
 
   // Switched on again, then ANDA disconnected: that withdraws the agreement too.
-  await page.getByRole("button", { name: "Show my IMOYE summary here" }).click()
+  await page.getByRole("button", { name: "Show my ÌMÒYE summary here" }).click()
   await expect(summary).toBeVisible()
   await page.getByRole("button", { name: "Revoke" }).click()
-  await expect(page.getByRole("heading", { name: "Daily learning (IMOYE)" })).toHaveCount(0)
+  await expect(page.getByRole("heading", { name: "Daily learning (ÌMÒYE)" })).toHaveCount(0)
   const end = await agreements()
   expect(end).toHaveLength(2)
   expect(end.every((a) => a.revoked_at !== null)).toBe(true)
