@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
@@ -19,7 +20,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }
 const MAX_IMAGE = 5 * 1024 * 1024
 
-const done = (id: string, msg: string): never => redirect(`/staff/content/${id}?msg=${encodeURIComponent(msg)}`)
+const done = (id: string, msg: string): never => redirect(`/staff/content/${id}?msg=${staffMsg(msg)}`)
 const refreshPublic = (slug: string) => {
   revalidatePath("/blog")
   revalidatePath(`/blog/${slug}`)

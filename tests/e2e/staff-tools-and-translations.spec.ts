@@ -60,6 +60,11 @@ test("staff team, notes, tags and bulk actions: only the right role, every chang
   await sp.goto(`${notesUrl}&msg=Call+0800+e2e+now`)
   await expect(sp.locator("#n-body")).toBeVisible()
   await expect(sp.getByText(/0800/)).toHaveCount(0)
+  // Not even when the link is followed from a page of this site: the words aren't signed by the server.
+  await sp.evaluate((url) => void (window.location.href = url), `${notesUrl}&msg=Call+0800+e2e+now.AAAAAAAAAAAAAAAAAAAAAA`)
+  await sp.waitForURL(/msg=Call/)
+  await expect(sp.locator("#n-body")).toBeVisible()
+  await expect(sp.getByText(/0800/)).toHaveCount(0)
   // Nor on the public sign-in error page.
   await sp.goto("/auth/error?error=Call+0800+e2e+now")
   await expect(sp.getByRole("heading", { name: "Authentication Error" })).toBeVisible()

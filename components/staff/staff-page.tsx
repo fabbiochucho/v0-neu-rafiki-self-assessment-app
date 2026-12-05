@@ -1,24 +1,9 @@
 import Link from "next/link"
-import { headers } from "next/headers"
 import { SiteHeader } from "@/components/site-header"
-
-/**
- * The status line comes from the web address (?msg=) after a staff action. It is shown only when the
- * request came from this site, so a link sent to a staff member can't put its own words in the panel.
- * ponytail: relies on the Referer header; a signed or cookie-held message is the stricter version.
- */
-async function trustedMessage(message?: string | null): Promise<string | null> {
-  if (!message) return null
-  const h = await headers()
-  try {
-    return new URL(h.get("referer") ?? "").host === h.get("host") ? message.slice(0, 500) : null
-  } catch {
-    return null
-  }
-}
+import { readStaffMsg } from "@/lib/staff/flash"
 
 /** Frame for staff pages: site header, back link, title and an optional status line. */
-export async function StaffPage({
+export function StaffPage({
   title,
   intro,
   back = { href: "/staff", label: "Staff dashboard" },
@@ -33,7 +18,8 @@ export async function StaffPage({
   children: React.ReactNode
   wide?: boolean
 }) {
-  const shown = await trustedMessage(message)
+  // Shown only when this server signed it (lib/staff/flash.ts): words in a link someone sent are ignored.
+  const shown = readStaffMsg(message)
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />

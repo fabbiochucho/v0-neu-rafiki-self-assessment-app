@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { StaffPage } from "@/components/staff/staff-page"
@@ -19,7 +20,7 @@ async function refund(formData: FormData) {
   const staff = await staffForAction("billing.refund")
   if (!staff) return
   const r = await refundPayment(staff, String(formData.get("tx") ?? ""), String(formData.get("amount") ?? ""), String(formData.get("confirm") ?? ""))
-  redirect(`/staff/payments?status=successful&msg=${encodeURIComponent(r.message)}`)
+  redirect(`/staff/payments?status=successful&msg=${staffMsg(r.message)}`)
 }
 
 // Plans are paid per month and never renew, so there's no MRR, churn or dunning here:

@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import { redirect } from "next/navigation"
 import { StaffPage, fieldClass } from "@/components/staff/staff-page"
 import { Button } from "@/components/ui/button"
@@ -12,7 +13,7 @@ import { PLANS } from "@/lib/staff/users"
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Feature switches | NeuRafiki staff", robots: { index: false } }
 
-const back = (msg: string) => redirect(`/staff/features?msg=${encodeURIComponent(msg)}`)
+const back = (msg: string) => redirect(`/staff/features?msg=${staffMsg(msg)}`)
 const SCOPES = { plan: "Plan", organization: "Organisation ID", user: "Account ID" } as const
 
 async function saveControl(formData: FormData) {

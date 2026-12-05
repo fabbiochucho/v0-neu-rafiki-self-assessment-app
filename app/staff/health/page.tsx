@@ -1,3 +1,4 @@
+import { staffMsg } from "@/lib/staff/flash"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { StaffPage } from "@/components/staff/staff-page"
@@ -34,7 +35,7 @@ async function review(formData: FormData) {
   if (!flag || flag.status !== "open") return
   let msg = "Dismissed."
   if (decision === "suspend") {
-    if (!flag.user_id) redirect("/staff/health?msg=This%20flag%20isn't%20about%20one%20account.")
+    if (!flag.user_id) redirect(`/staff/health?msg=${staffMsg("This flag isn't about one account.")}`)
     msg = (await suspendUser(staff, flag.user_id, `Abuse review: ${KIND_LABELS[flag.kind] ?? flag.kind}`)).message
   }
   await db
@@ -42,7 +43,7 @@ async function review(formData: FormData) {
     .update({ status: decision === "suspend" ? "actioned" : "dismissed", reviewed_by: staff.email, reviewed_at: new Date().toISOString() })
     .eq("id", id)
   await logAdminAction(staff, `abuse.${decision}`, { type: "abuse_flag", id, before: { status: "open", kind: flag.kind }, after: { decision } })
-  redirect(`/staff/health?msg=${encodeURIComponent(msg)}`)
+  redirect(`/staff/health?msg=${staffMsg(msg)}`)
 }
 
 /** Points the Telegram bot at this site's webhook, with the secret Telegram must send back on every call. */
@@ -50,7 +51,7 @@ async function connectTelegram() {
   "use server"
   const staff = await staffForAction("features.edit")
   if (!staff) return
-  if (!telegramConfigured()) redirect("/staff/health?msg=Set%20the%20three%20TELEGRAM_%20settings%20first.")
+  if (!telegramConfigured()) redirect(`/staff/health?msg=${staffMsg("Set the three TELEGRAM_ settings first.")}`)
   const url = `${siteUrl()}/api/telegram/webhook`
   const ok = await telegramApi("setWebhook", {
     url,
@@ -58,7 +59,7 @@ async function connectTelegram() {
     allowed_updates: ["message"],
   })
   await logAdminAction(staff, "telegram.connect", { type: "telegram_webhook", after: { url, ok } })
-  redirect(`/staff/health?msg=${encodeURIComponent(ok ? "Telegram bot connected." : "Telegram refused the request. Check the bot token.")}`)
+  redirect(`/staff/health?msg=${staffMsg(ok ? "Telegram bot connected." : "Telegram refused the request. Check the bot token.")}`)
 }
 
 const set = (v: string | undefined) => Boolean(v && v.trim())
