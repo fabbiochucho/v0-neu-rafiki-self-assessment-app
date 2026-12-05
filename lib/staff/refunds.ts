@@ -6,6 +6,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service"
 import type { Staff } from "@/lib/staff"
 import { logAdminAction } from "@/lib/staff/audit"
 import { flutterwaveBaseUrl } from "@/lib/payments/flutterwave"
+import { sendEmail } from "@/lib/email/mailer"
 import type { ActionResult } from "@/lib/staff/user-actions"
 
 interface Tx {
@@ -41,6 +42,18 @@ async function callProvider(tx: Tx, amount: number | null): Promise<{ ok: true; 
   return { ok: true, reference: String(body.data?.id ?? "flutterwave") }
 }
 
+/** What the person is told when a full refund ends their plan. Nothing about health or screenings. */
+export function planEndedEmail(amount: number, currency: string, siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "") {
+  return {
+    subject: "Your NeuRafiki payment was refunded and Premium has ended",
+    text: `We have refunded your payment of ${amount} ${currency} in full. How long the money takes to reach you depends on your bank or card.
+
+The Premium plan that payment bought has ended, so your account is now on the free plan. Nothing in your account has been deleted.
+
+If you did not expect this, tell us at ${siteUrl}/contact.`,
+  }
+}
+
 export async function refundPayment(staff: Staff, txId: string, requested: string, confirm: string): Promise<ActionResult> {
   if (confirm !== "REFUND") return { ok: false, message: "Type REFUND to confirm." }
   const db = createServiceRoleClient()
@@ -65,24 +78,34 @@ export async function refundPayment(staff: Staff, txId: string, requested: strin
   if (error) console.error("Refund sent but not recorded:", tx.id, error)
   const full = refunded >= Number(tx.amount)
   let planEnded = false
+  let emailed = false
   if (full && tx.subscription_id) {
     const { data: ended, error: endError } = await db
       .from("subscriptions")
       .update({ status: "cancelled", updated_at: new Date().toISOString() })
       .eq("id", tx.subscription_id)
       .eq("status", "active")
-      .select("id")
+      .select("id, user_id")
     if (endError) console.error("Refund sent but the plan was not ended:", tx.subscription_id, endError)
     planEnded = !!ended?.length
+    // Losing a plan without being told would be a surprise: email the person. A failed email doesn't undo the refund.
+    if (planEnded) {
+      const { data: owner } = await db.from("profiles").select("email").eq("id", ended![0].user_id).maybeSingle<{ email: string | null }>()
+      if (owner?.email) {
+        emailed = await sendEmail({ to: owner.email, ...planEndedEmail(refunded, tx.currency ?? "") })
+          .then((r) => r.sent)
+          .catch(() => false)
+      }
+    }
   }
   await logAdminAction(staff, "billing.refund", {
     type: "payment_transaction",
     id: tx.id,
     before: { status: tx.status, amount: tx.amount, currency: tx.currency },
-    after: { refund_amount: refunded, partial: !full, plan_ended: planEnded, provider: "flutterwave", reference: result.reference },
+    after: { refund_amount: refunded, partial: !full, plan_ended: planEnded, person_emailed: emailed, provider: "flutterwave", reference: result.reference },
   })
   return {
     ok: true,
-    message: `Refund of ${refunded} ${tx.currency ?? ""} requested from Flutterwave.${planEnded ? " Premium has ended for this account." : full ? "" : " Part refund: the plan keeps running."}`,
+    message: `Refund of ${refunded} ${tx.currency ?? ""} requested from Flutterwave.${planEnded ? ` Premium has ended for this account. ${emailed ? "They have been emailed." : "The email telling them could not be sent: please tell them."}` : full ? "" : " Part refund: the plan keeps running."}`,
   }
 }

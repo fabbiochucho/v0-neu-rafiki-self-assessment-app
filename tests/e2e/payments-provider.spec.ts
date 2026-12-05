@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test"
 import { createClient } from "@supabase/supabase-js"
-import { TEST_PASSWORD, createUser, db, logIn, seedScreening, staffPage } from "./helpers"
+import { TEST_PASSWORD, createUser, db, emailSubjects, logIn, seedScreening, staffPage } from "./helpers"
 
 // Starting a payment, coming back from the checkout, and a refund, against a stand-in for
 // Flutterwave on this machine (tests/e2e/fake-flutterwave.mjs). No money is involved.
@@ -56,6 +56,11 @@ test("payments through the provider: only a verified, matching payment gives Pre
   await expect(page.getByText(/couldn't confirm that payment/)).toBeVisible()
   await expect(page.getByText(/0800/)).toHaveCount(0)
 
+  // A link that only says "success" doesn't make the page claim a payment.
+  await page.goto("/dashboard/subscription?success=payment_completed")
+  await expect(page.getByText(/Status:/)).toBeVisible()
+  await expect(page.getByText("Payment completed successfully")).toHaveCount(0)
+
   // Someone else's successful payment can't be used for this one.
   const second = await start()
   await flutterwaveSays({ id: id + 2, tx_ref: "NEURAFIKI-SUB-someone-else", amount: 4.99, currency: "USD", status: "successful" })
@@ -67,6 +72,7 @@ test("payments through the provider: only a verified, matching payment gives Pre
   expect(await comeBack(`status=successful&tx_ref=${second.transactionRef}&transaction_id=${id + 3}`)).toContain("success=payment_completed")
   expect(await sub(second.subscriptionId)).toEqual({ status: "active", tier: "premium" })
   expect((await tx(second.transactionRef)).status).toBe("successful")
+  await expect(page.getByText("Payment completed successfully")).toBeVisible()
 
   // Starting another payment and leaving it unfinished doesn't take away the month already paid for.
   await page.goto("/dashboard/followups")
@@ -101,8 +107,9 @@ test("payments through the provider: only a verified, matching payment gives Pre
   const { data: log } = await db().from("admin_audit_log").select("after").eq("actor_id", finance.id).eq("action", "billing.refund")
   expect(log).toHaveLength(1)
   expect(log![0].after).toMatchObject({ refund_amount: 2, partial: true, plan_ended: false })
-  // A part refund leaves the plan running.
+  // A part refund leaves the plan running, and nobody is emailed about a plan ending.
   expect(await sub(second.subscriptionId)).toEqual({ status: "active", tier: "premium" })
+  expect(await emailSubjects(user.email)).not.toContain("Your NeuRafiki payment was refunded and Premium has ended")
   // A refunded payment can't be refunded again.
   await fp.goto("/staff/payments?status=successful")
   await expect(fp.locator(`#rc-${paid.id}`)).toHaveCount(0)
@@ -123,8 +130,12 @@ test("payments through the provider: only a verified, matching payment gives Pre
   await wholeRow.locator("summary").click()
   await fp.locator(`#rc-${whole.id}`).fill("REFUND")
   await wholeRow.getByRole("button", { name: "Refund" }).click()
-  await expect(fp.getByText(/Refund of 4\.99 USD requested from Flutterwave\. Premium has ended for this account\./).first()).toBeVisible()
+  await expect(fp.getByText(/Refund of 4\.99 USD requested from Flutterwave\. Premium has ended for this account\. They have been emailed\./).first()).toBeVisible()
   expect(await sub(third.subscriptionId)).toEqual({ status: "cancelled", tier: "premium" })
+  // The person is told by email, and the audit log records that they were.
+  await expect.poll(() => emailSubjects(other.email)).toContain("Your NeuRafiki payment was refunded and Premium has ended")
+  const { data: fullLog } = await db().from("admin_audit_log").select("after").eq("actor_id", finance.id).eq("action", "billing.refund").eq("target_id", whole.id)
+  expect(fullLog![0].after).toMatchObject({ plan_ended: true, person_emailed: true })
   await op.goto("/dashboard/followups")
   await expect(op.getByRole("heading", { name: "Follow-up reminders is part of Premium" })).toBeVisible()
 })

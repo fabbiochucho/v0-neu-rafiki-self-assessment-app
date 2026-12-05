@@ -16,12 +16,13 @@ interface SubscriptionRow {
   renewal_date: string | null
 }
 
-function SubscriptionStatusBanner() {
+// "paidUp" comes from the person's own plan row, so a link with ?success= can't claim a payment that didn't happen.
+function SubscriptionStatusBanner({ paidUp }: { paidUp: boolean }) {
   const searchParams = useSearchParams()
   const success = searchParams.get("success")
   const error = searchParams.get("error")
 
-  if (success === "payment_completed") {
+  if (success === "payment_completed" && paidUp) {
     return (
       <div role="status" className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg text-sm">
         Payment completed successfully. Your subscription has been updated.
@@ -123,7 +124,7 @@ export default function SubscriptionPage() {
         <p className="text-muted-foreground mb-8">Manage your NeuRafiki plan and billing.</p>
 
         <Suspense fallback={null}>
-          <SubscriptionStatusBanner />
+          <SubscriptionStatusBanner paidUp={!!paidUp} />
         </Suspense>
 
         <Card className="mb-10">
