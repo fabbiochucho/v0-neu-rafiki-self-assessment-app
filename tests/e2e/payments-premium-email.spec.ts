@@ -79,4 +79,16 @@ test("the contact form's message arrives by email", async ({ page }) => {
   await page.getByRole("button", { name: "Send Message" }).click()
   await expect(page.getByText("Message sent")).toBeVisible()
   await expect.poll(() => emailSubjects(process.env.CONTACT_INBOX_EMAIL ?? "")).toContain(`[NeuRafiki contact] ${subject}`)
+
+  // A script that fills the hidden box is told it worked, and nothing is sent.
+  const trapped = `E2E trapped ${Date.now()}`
+  const res = await page.request.post("/api/contact", {
+    data: { name: "Bot", email: "bot@example.com", subject: trapped, message: "Filled every field it found.", website: "http://spam.example" },
+  })
+  expect(res.status()).toBe(200)
+  // The same script without the box does send, so by the time this arrives the trapped one would have too.
+  const after = `E2E after ${Date.now()}`
+  await page.request.post("/api/contact", { data: { name: "Real", email: "real@example.com", subject: after, message: "A real message after the trapped one." } })
+  await expect.poll(() => emailSubjects(process.env.CONTACT_INBOX_EMAIL ?? "")).toContain(`[NeuRafiki contact] ${after}`)
+  expect(await emailSubjects(process.env.CONTACT_INBOX_EMAIL ?? "")).not.toContain(`[NeuRafiki contact] ${trapped}`)
 })

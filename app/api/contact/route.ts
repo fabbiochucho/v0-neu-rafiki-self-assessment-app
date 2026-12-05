@@ -19,11 +19,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid form data", details: parsed.error.flatten().fieldErrors }, { status: 400 })
   }
 
-  const { name, email, subject, message } = parsed.data
+  const { name, email, subject, message, website } = parsed.data
+  // The hidden box was filled in, so this is a script. Answer as if it worked, and send nothing.
+  // ponytail: stops simple bots only; add a server-checked Turnstile if the inbox still gets spam.
+  if (website) return NextResponse.json({ success: true })
   const inbox = process.env.CONTACT_INBOX_EMAIL || process.env.SMTP_FROM
 
   if (!inbox) {
-    console.warn("[api/contact] CONTACT_INBOX_EMAIL/SMTP_FROM not configured -- dropping message from", email)
+    console.warn("[api/contact] CONTACT_INBOX_EMAIL/SMTP_FROM not configured -- dropping a message")
     return NextResponse.json(
       { error: "Contact form isn't configured yet. Please try again later." },
       { status: 503 },
