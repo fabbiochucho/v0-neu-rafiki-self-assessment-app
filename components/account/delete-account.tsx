@@ -30,6 +30,7 @@ export function DeleteAccount({ email }: { email: string }) {
           body: JSON.stringify({ email: typed }),
         }).catch(() => null)
         if (res?.ok) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload on purpose: the session is gone
           window.location.href = "/?account=deleted"
           return
         }

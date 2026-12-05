@@ -12,7 +12,7 @@ const SESSION_PATHS = ["/dashboard", "/admin", "/assessment", "/connect", "/chec
 
 const needsSession = (path: string) => SESSION_PATHS.some((p) => path === p || path.startsWith(`${p}/`))
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // Every page gets a fresh nonce; Next.js reads it from this request header
   // and stamps its own scripts with it.
   const nonce = btoa(crypto.randomUUID())

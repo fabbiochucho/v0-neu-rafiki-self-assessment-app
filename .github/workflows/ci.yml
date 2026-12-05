@@ -56,7 +56,10 @@ jobs:
       - name: Type check
         run: pnpm exec tsc --noEmit
 
-      - name: Build (runs ESLint, including jsx-a11y, as part of next build)
+      - name: Lint (ESLint, including jsx-a11y; next build no longer runs it)
+        run: pnpm lint
+
+      - name: Build
         run: pnpm build
 
       - name: Unit tests

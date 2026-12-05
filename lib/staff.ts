@@ -52,7 +52,7 @@ export async function checkStaff(permission: Permission): Promise<Gate> {
   const jar = await cookies()
   if (!(await adminCookieFresh(jar.get(ADMIN_COOKIE)?.value, who.userId))) return { ok: false, reason: "idle" }
   try {
-    // Renews the idle timer. Allowed in route handlers and server actions; pages renew it in middleware.
+    // Renews the idle timer. Allowed in route handlers and server actions; pages renew it in proxy.ts.
     jar.set(ADMIN_COOKIE, await signAdminCookie(who.userId), adminCookieOptions)
   } catch {}
   return { ok: true, staff: { userId: who.userId, email: who.email, role: who.role } }

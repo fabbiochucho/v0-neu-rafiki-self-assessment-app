@@ -1,5 +1,5 @@
 // Loaded by instrumentation.ts's register() when NEXT_RUNTIME === "edge"
-// (covers middleware.ts, which runs on the edge runtime). Leaving SENTRY_DSN
+// (nothing runs there today: proxy.ts runs on Node.js since Next.js 16). Leaving SENTRY_DSN
 // unset makes Sentry.init a no-op.
 import * as Sentry from "@sentry/nextjs"
 import { scrubBreadcrumb, scrubEvent } from "@/lib/sentry-scrub"
