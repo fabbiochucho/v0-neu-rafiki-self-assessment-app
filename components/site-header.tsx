@@ -2,8 +2,9 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { KenteStrip } from "@/components/afro/kente-strip"
 
-// Header for public reading pages (legal, guidelines).
-export function SiteHeader() {
+// Header for public reading pages (legal, guidelines) and, with `staff`, the staff panel,
+// where the person is already signed in and the link goes to their dashboard instead.
+export function SiteHeader({ staff = false }: { staff?: boolean }) {
   return (
     <header className="bg-background">
       <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-3">
@@ -12,7 +13,7 @@ export function SiteHeader() {
           <span className="font-display text-2xl font-semibold truncate">NeuRafiki</span>
         </Link>
         <Button variant="ghost" asChild>
-          <Link href="/auth/login">Sign in</Link>
+          {staff ? <Link href="/dashboard">Dashboard</Link> : <Link href="/auth/login">Sign in</Link>}
         </Button>
       </div>
       <KenteStrip height={6} />

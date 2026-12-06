@@ -103,8 +103,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
                     rootTabIndex={-1}
                     cx="50%"
                     cy="50%"
-                    labelLine={false}
-                    label={({ name, value }) => `${name}: ${value}`}
+                    stroke="none"
                     outerRadius={80}
                     fill="hsl(var(--chart-1))"
                     isAnimationActive={false}
@@ -115,6 +114,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
                     ))}
                   </Pie>
                   <Tooltip />
+                  <Legend formatter={(name) => <span className="text-foreground">{`${name}: ${riskPieData.find((r) => r.name === name)?.value ?? ""}`}</span>} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
