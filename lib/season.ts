@@ -61,6 +61,23 @@ export function easter(year: number) {
 const SOLEMN = /memorial|remembrance|mourning|genocide|martyr|good friday|downfall/i
 const OWN_DAY = /independence|republic|national|freedom|democracy|unity|union|liberation|heroes|founders|madaraka|jamhuri|mashujaa|workers|labou?r|may day|women|children|youth|africa day|victory|new year|enkutatash/i
 
+// Where Eid is a public holiday, of the countries above.
+const EID = ["NG", "KE", "GH", "UG", "TZ", "ET", "MA", "EG"]
+const hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", month: "numeric", day: "numeric" })
+
+/**
+ * Which Eid a day (YYYY-MM-DD) is, by the Umm al-Qura calendar that Node carries:
+ * 1 Shawwal is Eid al-Fitr, 10 Dhu al-Hijjah is Eid al-Adha. Used because the
+ * holiday list has Eid for Egypt only (checked 6 December 2026).
+ * ponytail: the calculated date. Where the day waits for a local moon sighting it can
+ * be kept one day later; an announced-dates source is the upgrade if that matters.
+ */
+export function eidOn(day: string): string | null {
+  const parts = hijri.formatToParts(new Date(day + "T12:00:00Z"))
+  const md = `${parts.find((p) => p.type === "month")?.value}-${parts.find((p) => p.type === "day")?.value}`
+  return md === "10-1" ? "Eid al-Fitr" : md === "12-10" ? "Eid al-Adha" : null
+}
+
 /**
  * The celebration for a day, or null on an ordinary day.
  * `holidays` is the country's public-holiday list for that year; empty when the country is not
@@ -102,8 +119,9 @@ export function season(day: string, holidays: Holiday[], country = ""): Season |
     if (day === shift(sunday, 1)) return make("easter", "Happy Easter Monday", "Enjoy the holiday.")
   }
 
-  const eid = todays.find((h) => /\beid\b|\bid[ -]?(al|el|ul)/i.test(h.name))
-  if (eid) return make("eid", "Eid Mubarak", `Today is ${eid.name}. Wishing you and your family a blessed day.`)
+  // The list's own Eid where it has one; otherwise the calendar's, where Eid is a public holiday.
+  const eid = todays.find((h) => /\beid\b|\bid[ -]?(al|el|ul)/i.test(h.name))?.name ?? (place && EID.includes(place.code) ? eidOn(day) : null)
+  if (eid) return make("eid", "Eid Mubarak", `Today is ${eid}. Wishing you and your family a blessed day.`)
   const own = todays.find((h) => OWN_DAY.test(h.name))
   if (own) {
     const s = make("national", `Happy ${own.name}`, place ? `Celebrating with everyone in ${place.name}.` : "A day to celebrate together.")

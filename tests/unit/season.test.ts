@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { THREADS, easter, season } from "@/lib/season"
+import { THREADS, easter, eidOn, season } from "@/lib/season"
 
 const NG = [
   { date: "2026-01-01", name: "New Year's Day" }, { date: "2026-04-03", name: "Good Friday" }, { date: "2026-04-06", name: "Easter Monday" },
@@ -52,5 +52,20 @@ describe("celebration days", () => {
 
   it("gives every look a colour for each thread", () => {
     for (const d of ["2026-12-25", "2026-01-01", "2026-04-05", "2026-10-01"]) expect(season(d, NG, "nigeria")!.threads).toHaveLength(THREADS.length)
+  })
+})
+
+describe("Eid from the Islamic calendar", () => {
+  it("finds both Eids on the days they were kept", () => {
+    expect([eidOn("2025-03-30"), eidOn("2026-03-20")]).toEqual(["Eid al-Fitr", "Eid al-Fitr"])
+    expect([eidOn("2025-06-06"), eidOn("2026-05-27")]).toEqual(["Eid al-Adha", "Eid al-Adha"])
+    expect([eidOn("2026-03-19"), eidOn("2026-05-28")]).toEqual([null, null])
+  })
+
+  it("greets where Eid is a public holiday, even when the holiday list has no Eid", () => {
+    expect(season("2026-03-20", NG, "nigeria")?.line).toBe("Today is Eid al-Fitr. Wishing you and your family a blessed day.")
+    expect(g("2026-05-27", NG, "nigeria")).toBe("Eid Mubarak")
+    expect(g("2026-03-20", NG, "south-africa")).toBeNull()
+    expect(g("2026-03-20", [], "")).toBeNull()
   })
 })
