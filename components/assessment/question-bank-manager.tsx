@@ -158,7 +158,7 @@ export function QuestionBankManager() {
             {domains.map((domain) => (
               <Card
                 key={domain.id}
-                className="cursor-pointer hover:shadow-md transition-shadow"
+                className="cursor-pointer"
                 onClick={() => {
                   setSelectedDomain(domain.id)
                   const questionsTab = document.querySelector('[value="questions"]') as HTMLElement

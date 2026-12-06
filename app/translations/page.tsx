@@ -88,7 +88,7 @@ export default async function TranslationsPage(props: {
   return (
     <main className="container mx-auto max-w-5xl px-4 py-10 space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold">Review screening translations</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Review screening translations</h1>
         <p className="text-muted-foreground">
           Signed in as {reviewer}. People taking a screening only ever see translations marked <strong>reviewed</strong>;
           anything else is shown in English. Check each question means exactly the same as the English, in plain words a

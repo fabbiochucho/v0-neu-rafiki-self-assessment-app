@@ -48,7 +48,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           Reports
         </Link>
         <div>
-          <h1 className="text-3xl font-bold mb-2">Progress over time</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Progress over time</h1>
           <p className="text-muted-foreground">
             Compare a profile&apos;s completed screenings. A lower score means fewer indicators were noticed. This is
             screening, not a diagnosis, and a change in score is not proof of a change in the person.

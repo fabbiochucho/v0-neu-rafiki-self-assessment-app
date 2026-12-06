@@ -82,7 +82,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           <Link href="/staff" className="text-sm text-primary underline">
             Staff dashboard
           </Link>
-          <h1 className="text-3xl font-bold">Staff and roles</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Staff and roles</h1>
           <p className="text-muted-foreground">
             Staff sign in with their own NeuRafiki account and must set up 2FA before the panel opens. Every change here is
             recorded in the audit log.

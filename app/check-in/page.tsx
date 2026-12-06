@@ -65,7 +65,7 @@ export default async function CheckInPage({ searchParams }: PageProps) {
             Dashboard
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold mb-2">Check-in</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Check-in</h1>
         <p className="text-muted-foreground mb-8">
           A short look at how one goal is going. It takes about two minutes and helps you spot patterns over time.
         </p>

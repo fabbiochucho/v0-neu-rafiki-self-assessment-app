@@ -55,7 +55,7 @@ export default function UpdatePasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-md space-y-6">
-        <h1 className="text-3xl font-bold text-foreground">{"Set a new password"}</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">{"Set a new password"}</h1>
         {ready === "invalid" && (
           <p role="alert">
             {"This reset link has expired or was already used. Ask for a new one."}{" "}

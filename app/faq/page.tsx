@@ -1,7 +1,9 @@
+import { KenteStrip } from "@/components/afro/kente-strip"
+import { Brand } from "@/components/brand"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { ArrowLeft, Heart } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 export const metadata = {
   title: "FAQ - NeuRafiki",
@@ -16,7 +18,7 @@ const faqs = [
   {
     question: "Who can complete an assessment?",
     answer:
-      "You can complete a self-assessment for yourself, or -- with explicit consent -- as a parent/guardian, teacher, or therapist assessing someone in your care. Question sets adapt based on the respondent type and the age group of the person being assessed.",
+      "You can complete a self-assessment for yourself, or, with explicit consent, as a parent/guardian, teacher, or therapist assessing someone in your care. Question sets adapt based on the respondent type and the age group of the person being assessed.",
   },
   {
     question: "How is my data protected?",
@@ -41,25 +43,22 @@ const faqs = [
   {
     question: "What is the optional \"Alliance\" connection I see on some pages?",
     answer:
-      "Some NeuRafiki deployments can optionally link to a sibling app (\"Alliance\") so completed results can be shared across the two, with your explicit per-profile consent. It's fully opt-in -- if a given deployment isn't connected to Alliance, you won't see this option at all.",
+      "Some NeuRafiki deployments can optionally link to a sibling app (\"Alliance\") so completed results can be shared across the two, with your explicit per-profile consent. It's fully opt-in, if a given deployment isn't connected to Alliance, you won't see this option at all.",
   },
   {
     question: "Where can I find local support services?",
     answer:
-      "Visit the Support & Resources page for professional referrals and crisis resources. If a deployment is connected to Alliance, that directory is used; otherwise a small set of verified resources is shown.",
+      "Visit the Support and resources page for professional referrals and crisis resources. If a deployment is connected to Alliance, that directory is used; otherwise a small set of verified resources is shown.",
   },
 ]
 
 export default function FaqPage() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="bg-background">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-              <Heart className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+            <Brand />
           </div>
           <Link href="/">
             <Button variant="ghost" size="sm">
@@ -68,11 +67,12 @@ export default function FaqPage() {
             </Button>
           </Link>
         </div>
+        <KenteStrip height={6} />
       </header>
 
       <div className="container mx-auto px-4 py-10 max-w-3xl space-y-6">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Frequently Asked Questions</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Frequently asked questions</h1>
           <p className="text-muted-foreground">
             Common questions about assessments, privacy, and how NeuRafiki works.
           </p>

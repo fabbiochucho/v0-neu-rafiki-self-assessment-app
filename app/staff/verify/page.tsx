@@ -16,7 +16,7 @@ export default async function AdminVerifyPage() {
       <SiteHeader />
       <main className="container mx-auto max-w-md px-4 py-16 space-y-6">
         <header className="space-y-2">
-          <h1 className="text-3xl font-bold">Staff sign-in</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Staff sign-in</h1>
           <p className="text-muted-foreground">
             The staff panel needs a code from an authenticator app (such as Google Authenticator, Microsoft
             Authenticator or 1Password) every time you sign in, and again after 30 minutes without activity.

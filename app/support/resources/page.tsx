@@ -64,7 +64,7 @@ const staticResources: Resource[] = [
     id: "iasp-directory",
     name: "IASP Crisis Centre Directory",
     description:
-      "The International Association for Suicide Prevention maintains a directory of crisis centres and hotlines by country -- a starting point for finding local support outside the US.",
+      "The International Association for Suicide Prevention maintains a directory of crisis centres and hotlines by country, a starting point for finding local support outside the US.",
     category: "Crisis Support",
     country: "Global",
     serviceType: "Directory",
@@ -75,7 +75,7 @@ const staticResources: Resource[] = [
   },
   {
     id: "who-mental-health",
-    name: "World Health Organization -- Mental Health",
+    name: "World Health Organization: Mental Health",
     description: "Global information, guidance, and resources on mental health from the WHO.",
     category: "Information & Education",
     country: "Global",
@@ -150,10 +150,10 @@ export default async function ResourcesPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur">
+      <header className="border-b bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-3xl">
-            <h1 className="text-4xl font-bold mb-2">Support & Resources</h1>
+            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Support and resources</h1>
             <p className="text-lg text-muted-foreground">
               Find professional support services and crisis resources
             </p>
@@ -167,7 +167,7 @@ export default async function ResourcesPage() {
             <CardContent className="p-4 flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
               <p className="text-sm text-amber-800">
-                This is a minimal list of verified, well-known global resources -- not a comprehensive regional
+                This is a minimal list of verified, well-known global resources, not a comprehensive regional
                 directory. If you&apos;re outside the United States, the IASP Crisis Centre Directory below can help
                 you find a local crisis line. In an emergency, contact your local emergency services.
               </p>
@@ -178,14 +178,14 @@ export default async function ResourcesPage() {
         {/* Resources Grid */}
         <div className="grid gap-6">
           {resources.map((resource) => (
-            <Card key={resource.id} className="hover:shadow-lg transition-shadow">
+            <Card key={resource.id}>
               <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-[14rem] flex-1">
                     <CardTitle className="text-xl mb-2">{resource.name}</CardTitle>
                     <CardDescription>{resource.description}</CardDescription>
                   </div>
-                  <div className="flex gap-2 ml-4">
+                  <div className="flex flex-wrap gap-2">
                     <Badge>{resource.category}</Badge>
                     <Badge variant="secondary">{resource.serviceType}</Badge>
                   </div>

@@ -59,7 +59,7 @@ export function ContactForm() {
       <div className="flex flex-col items-center text-center py-8 space-y-3">
         <CheckCircle2 className="h-10 w-10 text-green-600" />
         <h3 className="text-lg font-semibold">Message sent</h3>
-        <p className="text-sm text-muted-foreground">Thanks for reaching out -- we&apos;ll get back to you soon.</p>
+        <p className="text-sm text-muted-foreground">Thanks for reaching out, we&apos;ll get back to you soon.</p>
       </div>
     )
   }

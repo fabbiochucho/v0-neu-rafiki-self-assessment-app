@@ -44,7 +44,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <Link href="/staff" className="text-sm text-primary underline">
             Staff dashboard
           </Link>
-          <h1 className="text-3xl font-bold">Audit log</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Audit log</h1>
           <p className="text-muted-foreground">
             Every admin action, newest first. Entries can&apos;t be edited or deleted, by anyone.
           </p>

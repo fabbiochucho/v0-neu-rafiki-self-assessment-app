@@ -120,7 +120,7 @@ export default function SubscriptionPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
         </Link>
-        <h1 className="text-3xl font-bold mb-2">Subscription</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Subscription</h1>
         <p className="text-muted-foreground mb-8">Manage your NeuRafiki plan and billing.</p>
 
         <Suspense fallback={null}>

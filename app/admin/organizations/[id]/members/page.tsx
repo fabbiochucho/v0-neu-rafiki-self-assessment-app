@@ -64,7 +64,7 @@ export default function OrganizationMembersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Members</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Members</h1>
         <p className="text-muted-foreground">
           Invite people, change their role, or remove them. To hand the organisation to someone else, use your account page.
         </p>

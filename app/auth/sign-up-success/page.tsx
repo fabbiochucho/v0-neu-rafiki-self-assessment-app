@@ -1,7 +1,8 @@
+import { Brand } from "@/components/brand"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Heart, Mail, CheckCircle } from "lucide-react"
+import { Mail, CheckCircle } from "lucide-react"
 import { ResendConfirmation } from "@/components/auth/resend-confirmation"
 
 // Shown right after sign-up ("check your email") and again when the person
@@ -10,15 +11,12 @@ export default async function SignUpSuccessPage({ searchParams }: { searchParams
   const confirmed = !!(await searchParams).code
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-b from-background to-muted">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           {/* Logo */}
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-              <Heart className="h-4 w-4 text-primary-foreground" aria-hidden="true" />
-            </div>
-            <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+            <Brand />
           </div>
 
           <Card>

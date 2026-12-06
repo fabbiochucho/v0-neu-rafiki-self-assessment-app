@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-md space-y-6">
-        <h1 className="text-3xl font-bold text-foreground">{"Reset your password"}</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">{"Reset your password"}</h1>
         {sent ? (
           <p role="status">{"If that email has a NeuRafiki account, a reset link is on its way. Check your inbox and spam folder."}</p>
         ) : (
