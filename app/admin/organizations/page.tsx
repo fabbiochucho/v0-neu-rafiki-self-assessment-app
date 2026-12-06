@@ -90,7 +90,7 @@ export default function OrganizationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Organizations</h1>
           <p className="text-muted-foreground">The organisations you run. New organisations are set up by the NeuRafiki team.</p>

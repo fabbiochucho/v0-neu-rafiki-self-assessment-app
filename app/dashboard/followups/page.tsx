@@ -106,7 +106,7 @@ export default function FollowupsPage() {
         <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
         Dashboard
       </Link>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Follow-up assessments</h1>
           <p className="text-muted-foreground">

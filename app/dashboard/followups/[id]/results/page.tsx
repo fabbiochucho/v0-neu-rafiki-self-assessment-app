@@ -69,7 +69,7 @@ export default function FollowupResultsPage() {
         {results?.map((result) => (
           <Card key={result.id}>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between">
+              <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                 <span>{result.domain_name}</span>
                 <div className="flex items-center gap-2">
                   {getTrendIcon(result.score_change)}

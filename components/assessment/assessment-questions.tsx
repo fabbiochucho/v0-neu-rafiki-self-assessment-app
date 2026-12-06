@@ -248,7 +248,7 @@ export function AssessmentQuestions({
       <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
@@ -427,7 +427,7 @@ export function AssessmentQuestions({
             <Card className="mb-6">
               <CardHeader>
                 <div ref={focusRef} tabIndex={-1} className="outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <Badge variant="outline">{currentQuestion.subdomain || section.domain_name}</Badge>
                   </div>
                   <CardTitle
@@ -472,7 +472,7 @@ export function AssessmentQuestions({
               </div>
             )}
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Button variant="outline" onClick={handlePrevious} disabled={isFirstQuestion}>
                 <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
                 {tr("previous")}

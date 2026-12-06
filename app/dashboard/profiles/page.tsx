@@ -50,8 +50,8 @@ export default async function ProfilesPage() {
       {/* Header */}
       <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
@@ -82,7 +82,7 @@ export default async function ProfilesPage() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
@@ -138,7 +138,7 @@ export default async function ProfilesPage() {
 
         {/* Profiles List */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-2xl font-bold">All Profiles</h2>
             {userProfiles && userProfiles.length < 5 && (
               <Link href="/dashboard/profiles/new">
@@ -162,7 +162,7 @@ export default async function ProfilesPage() {
                 return (
                   <Card key={profile.id}>
                     <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <CardTitle className="text-lg">{profile.preferred_name || profile.full_name}</CardTitle>
                         {profile.is_primary && <Badge variant="secondary">Primary</Badge>}
                       </div>
