@@ -108,7 +108,7 @@ export default function FollowupsPage() {
       </Link>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Follow-Up Assessments</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Follow-up assessments</h1>
           <p className="text-muted-foreground">
             Set a reminder to screen again. When a follow-up is due, start a new screening for that profile; finishing
             it moves the schedule on to the next date.

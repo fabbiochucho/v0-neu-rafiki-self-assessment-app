@@ -132,7 +132,7 @@ export default async function AccountPage() {
             Dashboard
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold">Account</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Account</h1>
         <p className="text-muted-foreground">
           NeuRafiki and ANDA are billed separately. A plan in one never changes what you get in the other.
         </p>

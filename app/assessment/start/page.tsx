@@ -1,3 +1,5 @@
+import { KenteStrip } from "@/components/afro/kente-strip"
+import { Brand } from "@/components/brand"
 import { redirect } from "next/navigation"
 import { isEnabled } from "@/lib/features"
 import { createClient } from "@/lib/supabase/server"
@@ -5,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { Heart, ArrowLeft, CheckCircle } from "lucide-react"
+import { ArrowLeft, CheckCircle } from "lucide-react"
 import { AssessmentStartForm } from "@/components/assessment/assessment-start-form"
 import { Companion } from "@/components/companion/companion"
 import { isCompanionConfigured } from "@/lib/entitlements"
@@ -46,7 +48,7 @@ export default async function AssessmentStartPage({ searchParams }: { searchPara
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -57,19 +59,17 @@ export default async function AssessmentStartPage({ searchParams }: { searchPara
                 </Button>
               </Link>
               <div className="flex items-center space-x-2">
-                <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                  <Heart className="h-4 w-4 text-primary-foreground" />
-                </div>
-                <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+                <Brand />
               </div>
             </div>
           </div>
         </div>
+        <KenteStrip height={6} />
       </header>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Start a new screening</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Start a new screening</h1>
           <p className="text-muted-foreground">
             A high-depth screening, taken one area at a time. It offers structured screening and referral support; it
             does not diagnose any condition.

@@ -1,10 +1,12 @@
+import { KenteStrip } from "@/components/afro/kente-strip"
+import { Brand } from "@/components/brand"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { Heart, Plus, Users, BarChart3, Calendar, CreditCard } from "lucide-react"
+import { Plus, Users, BarChart3, Calendar, CreditCard } from "lucide-react"
 import { SeasonGreeting } from "@/components/season/season-greeting"
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ paused?: string }> }) {
@@ -40,16 +42,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
-              <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                <Heart className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+              <Brand />
             </div>
-            <nav className="flex items-center space-x-4">
+            <nav aria-label="Dashboard" className="flex flex-wrap items-center gap-1">
               <Link href="/dashboard/profiles">
                 <Button variant="ghost" size="sm">
                   <Users className="h-4 w-4 mr-2" />
@@ -81,12 +80,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </Link>
               <form action="/auth/signout" method="post">
                 <Button variant="ghost" size="sm" type="submit">
-                  Sign Out
+                  Sign out
                 </Button>
               </form>
             </nav>
           </div>
         </div>
+        <KenteStrip height={6} />
       </header>
 
       <div className="container mx-auto px-4 py-8">
@@ -100,7 +100,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         {/* Welcome Section */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Welcome back, {profile?.full_name || "User"}!</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Welcome back, {profile?.full_name || "User"}!</h1>
           <p className="text-muted-foreground">
             Continue your neurodivergent assessment journey or start a new evaluation.
           </p>
@@ -108,7 +108,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         {/* Quick Actions */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="hover:shadow-md transition-shadow">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <Plus className="h-5 w-5 mr-2 text-primary" />
@@ -123,7 +123,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-md transition-shadow">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <Users className="h-5 w-5 mr-2 text-accent" />
@@ -140,7 +140,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-md transition-shadow">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <BarChart3 className="h-5 w-5 mr-2 text-primary" />
@@ -157,7 +157,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-md transition-shadow">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <Calendar className="h-5 w-5 mr-2 text-accent" />

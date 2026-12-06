@@ -1,3 +1,4 @@
+import { Brand } from "@/components/brand"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { isFederationEnabled } from "@/lib/federation/config"
@@ -54,21 +55,18 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
   } catch (error) {
     return (
       <ConnectMessage title="Invalid or expired link">
-        This connection link is no longer valid. Link tokens expire 5 minutes after they&apos;re issued -- please
+        This connection link is no longer valid. Link tokens expire 5 minutes after they&apos;re issued, please
         go back to Alliance and start the connection again.
       </ConnectMessage>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-b from-background to-muted">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-center space-x-2 mb-2">
-            <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-              <Heart className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+            <Brand />
           </div>
 
           <Card>
@@ -90,7 +88,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
 
 function ConnectMessage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-b from-background to-muted">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md">
         <Card>
           <CardHeader>

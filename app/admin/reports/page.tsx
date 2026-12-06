@@ -93,7 +93,7 @@ export default async function OrgReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Group reports</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Group reports</h1>
         <p className="text-muted-foreground">
           Totals from members who chose to share a summary of a screening. You can&apos;t see who shared, or any one
           person&apos;s result. These are screening indications, not diagnoses: use them to plan support, never to

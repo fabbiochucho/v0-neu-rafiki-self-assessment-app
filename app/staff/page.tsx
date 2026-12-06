@@ -31,7 +31,7 @@ export default async function StaffDashboardPage() {
       <SiteHeader />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 max-w-4xl">
         <header className="space-y-2">
-          <h1 className="text-3xl font-bold">Staff dashboard</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Staff dashboard</h1>
           <p className="text-muted-foreground">
             Signed in as {staff.email} ({ROLE_LABELS[staff.role]}).
           </p>

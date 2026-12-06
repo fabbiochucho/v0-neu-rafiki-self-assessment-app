@@ -31,7 +31,7 @@ export default async function AdminNewsletterPage() {
           <Link href="/staff" className="text-sm text-primary underline">
             Staff dashboard
           </Link>
-          <h1 className="text-3xl font-bold">Newsletter</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Newsletter</h1>
           <p className="text-muted-foreground">
             Goes only to adults who ticked the newsletter box at sign-up (and confirmed their email) or turned it on in
             their account. Every email has a one-click unsubscribe link.

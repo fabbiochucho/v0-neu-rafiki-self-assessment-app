@@ -28,7 +28,7 @@ export function StaffPage({
           <Link href={back.href} className="text-sm text-primary underline">
             {back.label}
           </Link>
-          <h1 className="text-3xl font-bold">{title}</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">{title}</h1>
           {intro && <div className="text-muted-foreground">{intro}</div>}
           {shown && (
             <p role="status" className="rounded-md border bg-muted/40 px-3 py-2 text-sm">

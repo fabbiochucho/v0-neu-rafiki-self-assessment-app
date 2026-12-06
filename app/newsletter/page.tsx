@@ -10,7 +10,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main className="container mx-auto max-w-xl px-4 py-16 space-y-4">
-        <h1 className="text-3xl font-bold">{done ? "You're unsubscribed" : "That link didn't work"}</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">{done ? "You're unsubscribed" : "That link didn't work"}</h1>
         <p className="text-muted-foreground">
           {done
             ? "You won't get the NeuRafiki newsletter any more. This doesn't change your account or any other emails you've chosen."

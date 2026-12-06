@@ -163,7 +163,7 @@ export function ConnectionsManager({
           <CardTitle>Share assessment results per profile</CardTitle>
           <CardDescription>
             Allow a specific profile&apos;s completed assessment results to be shared with your linked Alliance
-            account. This is separate from the connection above -- turning it on for a profile is required before
+            account. This is separate from the connection above, turning it on for a profile is required before
             that profile&apos;s data can ever be shared, and you can turn it off at any time.
           </CardDescription>
         </CardHeader>

@@ -1,3 +1,5 @@
+import { KenteStrip } from "@/components/afro/kente-strip"
+import { Brand } from "@/components/brand"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -46,7 +48,7 @@ export default async function ProfilesPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -57,10 +59,7 @@ export default async function ProfilesPage() {
                 </Button>
               </Link>
               <div className="flex items-center space-x-2">
-                <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                  <Heart className="h-4 w-4 text-primary-foreground" />
-                </div>
-                <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+                <Brand />
               </div>
             </div>
             <Link href="/dashboard/profiles/new">
@@ -71,11 +70,12 @@ export default async function ProfilesPage() {
             </Link>
           </div>
         </div>
+        <KenteStrip height={6} />
       </header>
 
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Profile Management</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Profile management</h1>
           <p className="text-muted-foreground">
             Manage profiles for family members, students, or individuals you&apos;re assessing.
           </p>
@@ -160,7 +160,7 @@ export default async function ProfilesPage() {
                   profile.assessments?.filter((a: { status: string }) => a.status === "in_progress").length || 0
 
                 return (
-                  <Card key={profile.id} className="hover:shadow-md transition-shadow">
+                  <Card key={profile.id}>
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg">{profile.preferred_name || profile.full_name}</CardTitle>

@@ -1,20 +1,18 @@
+import { Brand } from "@/components/brand"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Heart, AlertCircle } from "lucide-react"
+import { AlertCircle } from "lucide-react"
 
 // One fixed message: text from the web address is never shown, so a link can't put words on this page.
 export default function AuthErrorPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-b from-background to-muted">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           {/* Logo */}
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-              <Heart className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+            <Brand />
           </div>
 
           <Card>

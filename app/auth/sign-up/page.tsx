@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "@/components/brand"
 import React from "react"
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -170,20 +171,17 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-b from-background to-muted">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           {/* Logo */}
           <div className="flex items-center justify-center space-x-2 mb-2">
-            <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-              <Heart className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+            <Brand />
           </div>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl text-center"><h1>Create Account</h1></CardTitle>
+              <CardTitle className="text-2xl text-center"><h1>Create account</h1></CardTitle>
               <CardDescription className="text-center">
                 Join NeuRafiki to begin your neurodivergent journey
               </CardDescription>

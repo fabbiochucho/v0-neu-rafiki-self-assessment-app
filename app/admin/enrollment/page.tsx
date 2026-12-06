@@ -99,7 +99,7 @@ export default function BulkEnrollmentPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Bulk Enrollment</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Bulk enrollment</h1>
         <p className="text-muted-foreground">Import multiple participants at once via CSV</p>
       </div>
 
@@ -107,7 +107,7 @@ export default function BulkEnrollmentPage() {
         <Info className="h-4 w-4 text-blue-600" />
         <AlertTitle>CSV Format</AlertTitle>
         <AlertDescription className="text-blue-700">
-          Upload a CSV file with columns: email, name, role (one of admin, teacher, hr_staff, or member -- defaults to
+          Upload a CSV file with columns: email, name, role (one of admin, teacher, hr_staff, or member, defaults to
           member). Only the email is required. Download the template to get started. Each person gets an email and
           becomes a member only when they accept on their Account page.
         </AlertDescription>

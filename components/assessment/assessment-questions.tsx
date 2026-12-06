@@ -1,5 +1,6 @@
 "use client"
 
+import { KenteStrip } from "@/components/afro/kente-strip"
 import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -244,7 +245,7 @@ export function AssessmentQuestions({
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center space-x-4">
@@ -271,6 +272,7 @@ export function AssessmentQuestions({
             </Link>
           </div>
         </div>
+        <KenteStrip height={6} />
       </header>
 
       <main lang={language === "en" ? undefined : language} className={`container mx-auto px-4 py-8 max-w-3xl ${contentClass}`}>

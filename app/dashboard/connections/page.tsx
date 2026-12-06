@@ -1,10 +1,12 @@
+import { KenteStrip } from "@/components/afro/kente-strip"
+import { Brand } from "@/components/brand"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { isFederationEnabled, getSiblingAppUrl } from "@/lib/federation/config"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Heart, ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { ConnectionsManager } from "./connections-manager"
 import { IMOYE_CONSENT_TYPE, IMOYE_CONSENT_VERSION, fetchAndaImoye } from "@/lib/federation/anda"
 import { setImoyeSummary } from "./actions"
@@ -65,7 +67,7 @@ export default async function ConnectionsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center space-x-4">
             <Link href="/dashboard">
@@ -75,21 +77,19 @@ export default async function ConnectionsPage() {
               </Button>
             </Link>
             <div className="flex items-center space-x-2">
-              <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                <Heart className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold text-foreground">NeuRafiki</span>
+              <Brand />
             </div>
           </div>
         </div>
+        <KenteStrip height={6} />
       </header>
 
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Connections</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Connections</h1>
           <p className="text-muted-foreground">
             Optionally link your Alliance account so your assessment results can be shared into an Alliance IEP
-            learner profile -- nothing is shared automatically, and you can disconnect at any time.
+            learner profile, nothing is shared automatically, and you can disconnect at any time.
           </p>
         </div>
 

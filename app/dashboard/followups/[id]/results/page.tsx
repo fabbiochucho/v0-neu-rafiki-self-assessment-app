@@ -61,7 +61,7 @@ export default function FollowupResultsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Follow-Up Assessment Results</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Follow-Up Assessment Results</h1>
         <p className="text-muted-foreground">Longitudinal progress tracking and change analysis</p>
       </div>
 
