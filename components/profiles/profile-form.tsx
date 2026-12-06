@@ -381,7 +381,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-between pt-6 border-t">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-6 border-t">
             <div>
               {isEditing && (
                 <Button
@@ -396,7 +396,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
               )}
             </div>
 
-            <div className="flex space-x-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
                 variant="outline"
