@@ -150,9 +150,9 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
   }
 
   const riskPieData = [
-    { name: "High Risk", value: riskDistribution.high, fill: "#dc2626" },
-    { name: "Moderate Risk", value: riskDistribution.moderate, fill: "#f59e0b" },
-    { name: "Low Risk", value: riskDistribution.low, fill: "#10b981" },
+    { name: "High Risk", value: riskDistribution.high, fill: "hsl(var(--destructive))" },
+    { name: "Moderate Risk", value: riskDistribution.moderate, fill: "var(--thread-gold)" },
+    { name: "Low Risk", value: riskDistribution.low, fill: "var(--thread-teal)" },
   ].filter((item) => item.value > 0)
 
   const overallRiskLevel =

@@ -39,11 +39,11 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
           <div aria-hidden="true">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={chartData} accessibilityLayer={false}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="domain" angle={-45} textAnchor="end" height={80} />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="percentage" fill="#3b82f6" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="percentage" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} maxBarSize={72} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -106,7 +106,8 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
                     labelLine={false}
                     label={({ name, value }) => `${name}: ${value}`}
                     outerRadius={80}
-                    fill="#8884d8"
+                    fill="hsl(var(--chart-1))"
+                    isAnimationActive={false}
                     dataKey="value"
                   >
                     {riskPieData.map((entry, index) => (
