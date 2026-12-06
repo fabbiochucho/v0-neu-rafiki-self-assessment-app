@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { KenteStrip } from "@/components/afro/kente-strip"
 import { PillarPreview } from "@/components/home/pillar-preview"
+import { SeasonGreeting } from "@/components/season/season-greeting"
 
 const DOMAINS = [
   { name: "Autism", description: "Social communication and repetitive behaviours", thread: "var(--thread-indigo)" },
@@ -27,7 +28,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-40 bg-background">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex min-w-0 items-center gap-2.5" aria-label="NeuRafiki home">
-            <span aria-hidden="true" className="companion-orb h-8 w-8 shrink-0 rounded-full" data-state="ready" />
+            <span aria-hidden="true" className="brand-mark companion-orb h-8 w-8 shrink-0 rounded-full" data-state="ready" />
             <span className="hidden min-[400px]:inline font-display text-2xl font-semibold">NeuRafiki</span>
           </Link>
           <nav aria-label="Account" className="flex items-center gap-2">
@@ -43,6 +44,9 @@ export default function HomePage() {
       </header>
 
       <main>
+        <div className="container mx-auto px-4">
+          <SeasonGreeting className="mt-6" />
+        </div>
         {/* Hero: the promise, beside a working example of each pillar (brief §46) */}
         <section aria-labelledby="hero-heading" className="relative overflow-hidden">
           <div aria-hidden="true" className="afro-texture absolute inset-y-0 right-0 hidden lg:block lg:w-[50%]" />

@@ -4,6 +4,8 @@ import { Fraunces, JetBrains_Mono, Source_Sans_3 } from "next/font/google"
 import { Analytics } from "@/components/analytics"
 import { DemoBanner } from "@/components/demo/demo-banner"
 import { SiteFooter } from "@/components/site-footer"
+import { THREADS } from "@/lib/season"
+import { todaySeason } from "@/lib/season-server"
 import "./globals.css"
 
 // Shared with ANDA so the two products read as one ecosystem (brief §4).
@@ -49,13 +51,16 @@ export const dynamic = "force-dynamic"
 
 import { SkipLink } from "@/components/skip-link"
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // On a celebration day the woven strips on every page take the day's colours (lib/season.ts).
+  const season = await todaySeason()
+  const threads = season ? (Object.fromEntries(THREADS.map((name, i) => [name, season.threads[i]])) as React.CSSProperties) : undefined
   return (
-    <html lang="en" className={`${sourceSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="en" data-season={season?.key} style={threads} className={`${sourceSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} antialiased`}>
       <body className="bg-background text-foreground font-sans antialiased">
         <SkipLink />
         <DemoBanner />
