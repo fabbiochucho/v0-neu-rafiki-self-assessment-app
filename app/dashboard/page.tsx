@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { Heart, Plus, Users, BarChart3, Calendar, CreditCard } from "lucide-react"
+import { SeasonGreeting } from "@/components/season/season-greeting"
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ paused?: string }> }) {
   const { paused } = await searchParams
@@ -94,6 +95,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             Your answers are saved. Choose &quot;Continue&quot; next to the screening below whenever you&apos;re ready.
           </div>
         )}
+
+        <SeasonGreeting className="mb-6" />
 
         {/* Welcome Section */}
         <div className="mb-8">

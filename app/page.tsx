@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { KenteStrip } from "@/components/afro/kente-strip"
 import { PillarPreview } from "@/components/home/pillar-preview"
+import { SeasonGreeting } from "@/components/season/season-greeting"
 
 const DOMAINS = [
   { name: "Autism", description: "Social communication and repetitive behaviours", thread: "var(--thread-indigo)" },
@@ -43,6 +44,9 @@ export default function HomePage() {
       </header>
 
       <main>
+        <div className="container mx-auto px-4">
+          <SeasonGreeting className="mt-6" />
+        </div>
         {/* Hero: the promise, beside a working example of each pillar (brief §46) */}
         <section aria-labelledby="hero-heading" className="relative overflow-hidden">
           <div aria-hidden="true" className="afro-texture absolute inset-y-0 right-0 hidden lg:block lg:w-[50%]" />

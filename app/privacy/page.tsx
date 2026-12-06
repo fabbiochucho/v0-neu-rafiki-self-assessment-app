@@ -234,6 +234,12 @@ export default function PrivacyPage() {
                 <li>your display choices, saved in your browser&apos;s local storage.</li>
               </ul>
               <p>
+                On public holidays and celebration days the site shows a greeting and festive colours. If you are
+                signed in, the day is chosen from the country on your first profile. To know that country&apos;s public
+                holidays, our server asks a public holiday list (date.nager.at) for a year and a country. Nothing
+                about you is sent, and your browser never contacts that service.
+              </p>
+              <p>
                 Vercel Analytics counts page visits without cookies and without identifying you. We don&apos;t use
                 advertising or cross-site tracking, and we don&apos;t allow other companies to track you across
                 websites through our service. Because we don&apos;t track you across sites, we respond to a browser&apos;s
