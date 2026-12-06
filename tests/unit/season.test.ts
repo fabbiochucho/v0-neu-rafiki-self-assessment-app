@@ -50,7 +50,16 @@ describe("celebration days", () => {
     expect([g("2026-12-25", [], ""), g("2026-04-05", [], ""), g("2026-10-01", [], "")]).toEqual(["Merry Christmas", "Happy Easter", null])
   })
 
+  it("marks United Nations and African Union days, after a country's own day and never over mourning", () => {
+    expect([g("2026-04-02"), g("2026-12-03"), g("2026-10-10", [], "")]).toEqual(["World Autism Awareness Day", "International Day of Persons with Disabilities", "World Mental Health Day"])
+    expect(season("2026-04-02", NG, "nigeria")!.key).toBe("world")
+    // Morocco's own day wins on a shared date; a day of mourning silences the world day.
+    expect(g("2026-10-24", [...MA, { date: "2026-10-24", name: "Unity Day" }], "morocco")).toBe("Happy Unity Day")
+    expect(g("2026-04-07", MA, "morocco")).toBeNull()
+    expect(g("2026-04-07")).toBe("World Health Day")
+  })
+
   it("gives every look a colour for each thread", () => {
-    for (const d of ["2026-12-25", "2026-01-01", "2026-04-05", "2026-10-01"]) expect(season(d, NG, "nigeria")!.threads).toHaveLength(THREADS.length)
+    for (const d of ["2026-12-25", "2026-01-01", "2026-04-05", "2026-10-01", "2026-04-02"]) expect(season(d, NG, "nigeria")!.threads).toHaveLength(THREADS.length)
   })
 })

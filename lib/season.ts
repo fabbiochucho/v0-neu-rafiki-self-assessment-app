@@ -4,12 +4,15 @@
 // changes: Christmas and Easter follow the country's own dates (Ethiopia and Egypt keep them on
 // other days), and a national day wears the country's flag colours.
 //
+// United Nations and African Union days that matter to the people who use NeuRafiki are marked too
+// (WORLD_DAYS); a country's own day comes first when both fall on one date.
+//
 // A day of mourning or remembrance never gets a greeting.
 // Not done: weather seasons (rains, harmattan).
 
 export type Holiday = { date: string; name: string }
 export type Season = {
-  key: "christmas" | "newyear" | "easter" | "eid" | "national"
+  key: "christmas" | "newyear" | "easter" | "eid" | "national" | "world"
   greeting: string
   line: string
   /** shown beside the greeting and in the fly-over; decoration only */
@@ -43,7 +46,28 @@ const LOOK = {
   easter: { emoji: ["🥚", "🐣", "🥚", "🌷", "🥚", "🐥", "🥚"], threads: ["#8E7CC3", "#E8B966", "#F3C6D3", "#6B579E", "#5E8A4A", "#5E8A4A"], tint: "#F2EEF9", edge: "#6B579E" },
   eid: { emoji: ["🌙", "⭐", "✨", "🌙", "⭐", "✨", "🌙"], threads: ["#1F6B3A", "#D4A23C", "#2F8674", "#1F6B3A", "#232838", "#2F8674"], tint: "#EAF4EE", edge: "#1F6B3A" },
   national: { emoji: ["🎉", "🎊", "🎉", "✨", "🎊", "🎉", "🎊"], threads: ["#1F6B3A", "#D4A23C", "#B85F41", "#1F6B3A", "#2B2420", "#B85F41"], tint: "#FFF8E6", edge: "#8A6414" },
+  world: { emoji: ["🌍"], threads: ["#4B92DB", "#FFFFFF", "#2F6FB3", "#4B92DB", "#232838", "#5E8A4A"], tint: "#EAF3FB", edge: "#2F6FB3" },
 } as const
+
+/** Fixed-date United Nations and African Union days: month-day, the day's name, and one line. */
+export const WORLD_DAYS: Record<string, [string, string]> = {
+  "02-21": ["International Mother Language Day", "Every language a child hears at home is worth keeping."],
+  "03-08": ["International Women's Day", "Thank you to the women who care, teach and lead."],
+  "03-21": ["World Down Syndrome Day", "Celebrating people with Down syndrome and everyone who loves them."],
+  "04-02": ["World Autism Awareness Day", "Celebrating autistic people, today and every day."],
+  "04-07": ["World Health Day", "Good health starts with being understood."],
+  "05-15": ["International Day of Families", "Thank you to every family finding its own way."],
+  "05-25": ["Africa Day", "Celebrating the continent and its people."],
+  "06-16": ["Day of the African Child", "Every child deserves to be seen and supported."],
+  "08-12": ["International Youth Day", "Celebrating young people and their ideas."],
+  "09-08": ["International Literacy Day", "Everyone learns to read in their own way and time."],
+  "10-05": ["World Teachers' Day", "Thank you to the teachers who notice and support."],
+  "10-10": ["World Mental Health Day", "Looking after your mind matters. Be kind to yourself today."],
+  "10-24": ["United Nations Day", "A day for working together across countries."],
+  "11-20": ["World Children's Day", "Every child deserves to be seen and supported."],
+  "12-03": ["International Day of Persons with Disabilities", "Celebrating disabled people, and a world that includes everyone."],
+  "12-10": ["Human Rights Day", "Dignity and rights belong to everyone."],
+}
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const shift = (day: string, n: number) => iso(new Date(Date.parse(day) + n * 86400000))
@@ -111,5 +135,8 @@ export function season(day: string, holidays: Holiday[], country = ""): Season |
     if (place) s.threads = THREADS.map((_, i) => place.flag[i % place.flag.length])
     return s
   }
+  // A world day, unless the country is in mourning today.
+  const world = WORLD_DAYS[md]
+  if (world && !mine.some((h) => h.date === day && SOLEMN.test(h.name))) return make("world", world[0], world[1])
   return null
 }

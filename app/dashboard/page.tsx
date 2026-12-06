@@ -44,7 +44,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
+              <div className="brand-mark h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                 <Heart className="h-4 w-4 text-primary-foreground" />
               </div>
               <span className="text-xl font-bold text-foreground">NeuRafiki</span>
