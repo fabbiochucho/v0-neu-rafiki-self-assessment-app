@@ -69,7 +69,7 @@ export default async function ConnectionsPage() {
     <div className="min-h-screen bg-background">
       <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link href="/dashboard">
               <Button variant="ghost" size="sm">
                 <ArrowLeft className="h-4 w-4 mr-2" />

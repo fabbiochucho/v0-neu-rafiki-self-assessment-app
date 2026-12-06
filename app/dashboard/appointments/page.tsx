@@ -63,8 +63,8 @@ export default async function AppointmentsPage() {
       {/* Header */}
       <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
@@ -87,7 +87,7 @@ export default async function AppointmentsPage() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
@@ -150,7 +150,7 @@ export default async function AppointmentsPage() {
               {upcomingAppointments.map((appointment) => (
                 <Card key={appointment.id} className="border-l-4 border-l-primary">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex-1">
                         <div className="flex items-center space-x-3 mb-2">
                           <h3 className="text-lg font-semibold">
@@ -203,7 +203,7 @@ export default async function AppointmentsPage() {
               {pastAppointments.slice(0, 5).map((appointment) => (
                 <Card key={appointment.id} className="opacity-75">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex-1">
                         <div className="flex items-center space-x-3 mb-2">
                           <h3 className="text-lg font-semibold">

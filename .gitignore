@@ -30,4 +30,5 @@ supabase/.temp/
 
 # Playwright
 /test-results/
+/signed-in-pictures/
 /playwright-report/

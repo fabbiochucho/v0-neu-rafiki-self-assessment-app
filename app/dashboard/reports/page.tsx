@@ -63,8 +63,8 @@ export default async function ReportsPage() {
       {/* Header */}
       <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
@@ -87,7 +87,7 @@ export default async function ReportsPage() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
@@ -141,7 +141,7 @@ export default async function ReportsPage() {
 
         {/* Assessment Reports List */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-2xl font-bold">All Reports</h2>
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="outline">
@@ -164,7 +164,7 @@ export default async function ReportsPage() {
               {assessments.map((assessment) => (
                 <Card key={assessment.id}>
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex-1">
                         <div className="flex items-center space-x-3 mb-2">
                           <h3 className="text-lg font-semibold">
@@ -191,7 +191,7 @@ export default async function ReportsPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center space-x-2 ml-4">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Link href={`/assessment/${assessment.id}/results`}>
                           <Button variant="outline" size="sm">
                             <Eye className="h-4 w-4 mr-2" />

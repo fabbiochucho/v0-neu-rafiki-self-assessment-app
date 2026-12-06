@@ -271,7 +271,7 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
         {/* Domain Selection */}
         {selectedProfile && respondentType && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label>Areas to explore * ({ageBand.label})</Label>
               <Button variant="outline" size="sm" onClick={handleSelectAllDomains} type="button">
                 {selectedDomains.length === availableDomains.length ? "Deselect All" : "Select All"}

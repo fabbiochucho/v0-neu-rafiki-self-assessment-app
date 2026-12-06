@@ -163,8 +163,8 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
       {/* Header */}
       <header className="bg-background">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
@@ -189,7 +189,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         {/* Header Section */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Assessment Results</h1>
               <p className="text-muted-foreground">
@@ -294,7 +294,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
           {results.map((result: any) => (
             <Card key={result.id} className="overflow-hidden">
               <CardHeader>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="text-xl">{result.domain_name}</CardTitle>
                   <Badge className={getRiskColor(result.risk_level)}>
                     {result.risk_level.toUpperCase()} INDICATION
