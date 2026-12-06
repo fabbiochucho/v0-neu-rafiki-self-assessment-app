@@ -3,7 +3,7 @@
 // The country is the one chosen on the person's first profile; a signed-out visitor has none and
 // gets only the days kept almost everywhere. Public holidays come from date.nager.at: this server
 // asks it for a year and a two-letter country, nothing about the person, and keeps the answer a week.
-// Holidays set by the moon or announced late (Eid, for one) are often missing from that list.
+// Eid is missing from that list for most countries, so lib/season.ts works it out from the Islamic calendar.
 import { cache } from "react"
 import { createClient } from "@/lib/supabase/server"
 import { COUNTRIES, season, type Holiday, type Season } from "@/lib/season"
