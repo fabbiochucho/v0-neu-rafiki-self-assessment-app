@@ -123,7 +123,7 @@ export default async function KnowledgePage({ searchParams }: { searchParams: Pr
           <CardTitle className="text-lg">Add a draft source</CardTitle>
         </CardHeader>
         <CardContent>
-          <form action={create} className="grid gap-3">
+          <form action={create} className="grid grid-cols-1 gap-3 [&_select]:max-w-full">
             {(
               [
                 ["key", "Key (e.g. cdc-autism-signs)"],

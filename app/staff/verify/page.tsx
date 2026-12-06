@@ -13,7 +13,7 @@ export default async function AdminVerifyPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader staff />
       <main className="container mx-auto max-w-md px-4 py-16 space-y-6">
         <header className="space-y-2">
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Staff sign-in</h1>

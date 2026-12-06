@@ -38,7 +38,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
+      <SiteHeader staff />
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
         <header className="space-y-2">
           <Link href="/staff" className="text-sm text-primary underline">
