@@ -50,18 +50,18 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex h-dvh bg-background">
-      {/* Sidebar */}
-      <aside className="w-64 border-r border-border bg-card">
-        <div className="p-6">
+    <div className="flex flex-col bg-background md:h-dvh md:flex-row">
+      {/* Menu: a row above the page on a phone, a side column from tablet width up */}
+      <aside className="border-b border-border bg-card md:w-64 md:border-b-0 md:border-r">
+        <div className="p-4 md:p-6">
           <h2 className="text-lg font-bold">NeuRafiki Admin</h2>
         </div>
         <AdminSidebarNav />
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <div className="p-8">{children}</div>
+      <main className="flex-1 md:overflow-auto">
+        <div className="p-4 md:p-8">{children}</div>
       </main>
     </div>
   )
