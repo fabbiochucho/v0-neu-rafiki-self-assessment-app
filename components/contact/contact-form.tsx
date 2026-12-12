@@ -57,7 +57,7 @@ export function ContactForm() {
   if (submitted) {
     return (
       <div className="flex flex-col items-center text-center py-8 space-y-3">
-        <CheckCircle2 className="h-10 w-10 text-green-600" />
+        <CheckCircle2 className="h-10 w-10 text-ok-ink" />
         <h3 className="text-lg font-semibold">Message sent</h3>
         <p className="text-sm text-muted-foreground">Thanks for reaching out, we&apos;ll get back to you soon.</p>
       </div>
@@ -117,7 +117,7 @@ export function ContactForm() {
 
       <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
         {isSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-        Send Message
+        Send message
       </Button>
     </form>
   )

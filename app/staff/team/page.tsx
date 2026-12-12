@@ -11,7 +11,7 @@ import { logAdminAction } from "@/lib/staff/audit"
 import { ROLE_LABELS, ROLE_PERMISSIONS, STAFF_ROLES, isStaffRole } from "@/lib/staff/permissions"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Staff | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Staff | NeuRafiki staff" }, robots: { index: false } }
 
 const field = "rounded-md border border-input bg-background px-3 py-2 text-sm"
 

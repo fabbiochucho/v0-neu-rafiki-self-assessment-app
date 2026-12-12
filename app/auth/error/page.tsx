@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { AlertCircle } from "lucide-react"
 
+export const metadata = { title: "Sign-in problem", robots: { index: false } }
+
 // One fixed message: text from the web address is never shown, so a link can't put words on this page.
 export default function AuthErrorPage() {
   return (
@@ -20,7 +22,7 @@ export default function AuthErrorPage() {
               <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center">
                 <AlertCircle className="h-6 w-6 text-destructive" />
               </div>
-              <CardTitle className="text-2xl"><h1>Authentication Error</h1></CardTitle>
+              <CardTitle className="text-2xl"><h1>Authentication error</h1></CardTitle>
             </CardHeader>
             <CardContent className="text-center space-y-4">
               <p className="text-sm text-muted-foreground">

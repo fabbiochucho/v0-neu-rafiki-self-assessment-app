@@ -5,7 +5,7 @@ import { allowed, requireStaff } from "@/lib/staff"
 import { ROLE_LABELS, type Permission } from "@/lib/staff/permissions"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Staff | NeuRafiki", robots: { index: false } }
+export const metadata = { title: "Staff", robots: { index: false } }
 
 // Platform staff panel. Separate from /admin, which is for organisation admins.
 const SECTIONS: { href: string; label: string; description: string; permission: Permission }[] = [

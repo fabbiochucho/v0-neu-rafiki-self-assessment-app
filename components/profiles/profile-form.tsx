@@ -158,7 +158,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{isEditing ? "Edit Profile" : "Create New Profile"}</CardTitle>
+        <CardTitle>{isEditing ? "Edit profile" : "Create new profile"}</CardTitle>
         <CardDescription>
           {isEditing
             ? "Update the profile information below."
@@ -169,7 +169,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Basic Information</h3>
+            <h3 className="text-lg font-semibold">Basic information</h3>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -242,7 +242,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
 
           {/* Cultural Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Cultural Information</h3>
+            <h3 className="text-lg font-semibold">Cultural information</h3>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -313,7 +313,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
 
           {/* Educational Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Educational Information</h3>
+            <h3 className="text-lg font-semibold">Educational information</h3>
 
             <div className="space-y-2">
               <Label htmlFor="education_stage">Education Stage</Label>
@@ -349,7 +349,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
 
           {/* Contact Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Contact Information</h3>
+            <h3 className="text-lg font-semibold">Contact information</h3>
 
             <div className="space-y-2">
               <Label htmlFor="primary_caregiver_contact">Primary Caregiver Contact (Optional)</Label>
@@ -391,7 +391,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
                   disabled={isLoading}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
-                  Delete Profile
+                  Delete profile
                 </Button>
               )}
             </div>
@@ -414,7 +414,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
                 ) : (
                   <>
                     <Save className="h-4 w-4 mr-2" />
-                    {isEditing ? "Update Profile" : "Create Profile"}
+                    {isEditing ? "Update profile" : "Create profile"}
                   </>
                 )}
               </Button>
@@ -427,7 +427,7 @@ export function ProfileForm({ userId, existingProfile }: ProfileFormProps) {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
             <Card className="w-full max-w-md mx-4">
               <CardHeader>
-                <CardTitle>Delete Profile</CardTitle>
+                <CardTitle>Delete profile</CardTitle>
                 <CardDescription>
                   Are you sure you want to delete this profile? This action cannot be undone and will also delete all
                   associated assessments.

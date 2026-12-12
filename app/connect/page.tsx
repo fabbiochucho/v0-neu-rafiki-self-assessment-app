@@ -11,6 +11,8 @@ interface ConnectPageProps {
   searchParams: Promise<{ token?: string }>
 }
 
+export const metadata = { title: "Connect to ANDA", robots: { index: false } }
+
 /**
  * Receiving side of the cross-app "Connect account" handshake: Alliance
  * redirects the user's browser here with a link token it signed
@@ -71,7 +73,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl text-center"><h1>Connect Alliance Account</h1></CardTitle>
+              <CardTitle className="text-2xl text-center"><h1>Connect Alliance account</h1></CardTitle>
               <CardDescription className="text-center">
                 Review what you&apos;re sharing before you connect
               </CardDescription>

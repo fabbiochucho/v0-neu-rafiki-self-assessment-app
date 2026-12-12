@@ -16,7 +16,7 @@ import {
 } from "@/lib/org-reports"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Group reports | NeuRafiki" }
+export const metadata = { title: "Group reports" }
 
 /** An admin accepts the group report terms for their organisation. Recorded with who, when and which version. */
 async function acceptTerms(formData: FormData) {

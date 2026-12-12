@@ -50,7 +50,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-dvh bg-background">
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-card">
         <div className="p-6">

@@ -38,11 +38,11 @@ export default async function ReportsPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "completed":
-        return "bg-green-100 text-green-800"
+        return "bg-ok-soft text-ok-ink"
       case "in_progress":
-        return "bg-blue-100 text-blue-800"
+        return "bg-info-soft text-info-ink"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-muted-foreground"
     }
   }
 
@@ -92,9 +92,9 @@ export default async function ReportsPage() {
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
                 <BarChart3 className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Total Assessments</span>
+                <span className="text-sm font-medium">Total assessments</span>
               </div>
-              <p className="text-2xl font-bold mt-1">{assessments?.length || 0}</p>
+              <p className="text-2xl font-bold tabular-nums mt-1">{assessments?.length || 0}</p>
             </CardContent>
           </Card>
 
@@ -104,7 +104,7 @@ export default async function ReportsPage() {
                 <TrendingUp className="h-4 w-4 text-accent" />
                 <span className="text-sm font-medium">Profiles</span>
               </div>
-              <p className="text-2xl font-bold mt-1">{userProfiles?.length || 0}</p>
+              <p className="text-2xl font-bold tabular-nums mt-1">{userProfiles?.length || 0}</p>
             </CardContent>
           </Card>
 
@@ -112,9 +112,9 @@ export default async function ReportsPage() {
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
                 <Calendar className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">This Month</span>
+                <span className="text-sm font-medium">This month</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {assessments?.filter((a) => {
                   const completedDate = new Date(a.completed_at)
                   const now = new Date()
@@ -130,9 +130,9 @@ export default async function ReportsPage() {
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
                 <Heart className="h-4 w-4 text-accent" />
-                <span className="text-sm font-medium">Follow-ups Due</span>
+                <span className="text-sm font-medium">Follow-ups due</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {assessments?.filter((a) => a.assessment_type === "baseline").length || 0}
               </p>
             </CardContent>
@@ -142,7 +142,7 @@ export default async function ReportsPage() {
         {/* Assessment Reports List */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-2xl font-bold">All Reports</h2>
+            <h2 className="text-2xl font-bold">All reports</h2>
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="outline">
                 <Link href="/dashboard/progress">
@@ -153,7 +153,7 @@ export default async function ReportsPage() {
               <Link href="/assessment/start">
                 <Button>
                   <BarChart3 className="h-4 w-4 mr-2" />
-                  New Assessment
+                  New assessment
                 </Button>
               </Link>
             </div>

@@ -31,7 +31,7 @@ export function StaffPage({
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">{title}</h1>
           {intro && <div className="text-muted-foreground">{intro}</div>}
           {shown && (
-            <p role="status" className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+            <p role="status" className="rounded-md border bg-muted/40 px-3 py-2 text-base md:text-sm">
               {shown}
             </p>
           )}
@@ -42,4 +42,4 @@ export function StaffPage({
   )
 }
 
-export const fieldClass = "rounded-md border border-input bg-background px-3 py-2 text-sm"
+export const fieldClass = "rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm"

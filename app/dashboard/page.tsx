@@ -112,13 +112,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <Plus className="h-5 w-5 mr-2 text-primary" />
-                New Assessment
+                New assessment
               </CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription className="mb-4">Start a comprehensive neurodivergent screening</CardDescription>
               <Link href="/assessment/start">
-                <Button className="w-full">Begin Assessment</Button>
+                <Button className="w-full">Begin assessment</Button>
               </Link>
             </CardContent>
           </Card>
@@ -127,14 +127,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <Users className="h-5 w-5 mr-2 text-accent" />
-                Manage Profiles
+                Manage profiles
               </CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription className="mb-4">Add or edit family member profiles</CardDescription>
               <Link href="/dashboard/profiles">
                 <Button variant="outline" className="w-full bg-transparent">
-                  View Profiles
+                  View profiles
                 </Button>
               </Link>
             </CardContent>
@@ -144,14 +144,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center">
                 <BarChart3 className="h-5 w-5 mr-2 text-primary" />
-                View Reports
+                View reports
               </CardTitle>
             </CardHeader>
             <CardContent>
               <CardDescription className="mb-4">Review assessment results and progress</CardDescription>
               <Link href="/dashboard/reports">
                 <Button variant="outline" className="w-full bg-transparent">
-                  View Reports
+                  View reports
                 </Button>
               </Link>
             </CardContent>
@@ -179,7 +179,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="grid lg:grid-cols-2 gap-6 mb-8">
           <Card>
             <CardHeader>
-              <CardTitle>Your Profiles</CardTitle>
+              <CardTitle>Your profiles</CardTitle>
               <CardDescription>{userProfiles?.length || 0} profile(s) created</CardDescription>
             </CardHeader>
             <CardContent>
@@ -213,7 +213,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
           <Card>
             <CardHeader>
-              <CardTitle>Recent Assessments</CardTitle>
+              <CardTitle>Recent assessments</CardTitle>
               <CardDescription>Your latest assessment activity</CardDescription>
             </CardHeader>
             <CardContent>

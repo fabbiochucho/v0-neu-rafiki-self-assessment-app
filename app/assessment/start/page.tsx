@@ -12,6 +12,8 @@ import { AssessmentStartForm } from "@/components/assessment/assessment-start-fo
 import { Companion } from "@/components/companion/companion"
 import { isCompanionConfigured } from "@/lib/entitlements"
 
+export const metadata = { title: "Start a new screening" }
+
 export default async function AssessmentStartPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams
   const supabase = await createClient()
@@ -90,7 +92,7 @@ export default async function AssessmentStartPage({ searchParams }: { searchPara
             </CardHeader>
             <CardContent>
               <Link href="/dashboard/profiles/new">
-                <Button>Create Profile</Button>
+                <Button>Create profile</Button>
               </Link>
             </CardContent>
           </Card>

@@ -24,7 +24,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
       {/* Score Distribution Chart */}
       <Card>
         <CardHeader>
-          <CardTitle>Domain Score Distribution</CardTitle>
+          <CardTitle>Domain score distribution</CardTitle>
           <CardDescription>Percentage scores across assessed domains</CardDescription>
         </CardHeader>
         <CardContent>
@@ -91,7 +91,7 @@ export function ResultsCharts({ chartData, riskPieData }: ChartsProps) {
       {riskPieData.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Risk Level Distribution</CardTitle>
+            <CardTitle>Risk level distribution</CardTitle>
             <CardDescription>Summary of assessment findings</CardDescription>
           </CardHeader>
           <CardContent>

@@ -9,7 +9,7 @@ import { maskEmail, maskName, splitName } from "@/lib/staff/pii"
 import { PAGE, PLANS, SORTS, STATUSES, searchArgs, type UserParams as Params, type UserRow } from "@/lib/staff/users"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Users | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Users | NeuRafiki staff" }, robots: { index: false } }
 
 const day = (d: string | null) => (d ? d.slice(0, 10) : "–")
 const statusOf = (r: UserRow) =>

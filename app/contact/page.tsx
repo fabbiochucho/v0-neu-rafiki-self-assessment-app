@@ -7,7 +7,7 @@ import { ArrowLeft, AlertTriangle } from "lucide-react"
 import { ContactForm } from "@/components/contact/contact-form"
 
 export const metadata = {
-  title: "Contact - NeuRafiki",
+  title: "Contact",
 }
 
 export default function ContactPage() {
@@ -36,10 +36,10 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <Card className="border-amber-200 bg-amber-50">
+        <Card className="border-warn/50 bg-warn-soft">
           <CardContent className="p-4 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-            <p className="text-sm text-amber-800">
+            <AlertTriangle className="h-5 w-5 text-warn-ink shrink-0 mt-0.5" />
+            <p className="text-sm text-warn-ink">
               This form is not for emergencies. If you or someone you support is in crisis, please see our{" "}
               <Link href="/support/resources" className="underline font-medium">
                 support resources

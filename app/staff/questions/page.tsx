@@ -14,7 +14,7 @@ import { expertSourceDraft } from "@/lib/ask/questions"
 import { indexSource } from "@/lib/ask/sources"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Questions for a clinician | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Questions for a clinician | NeuRafiki staff" }, robots: { index: false } }
 
 async function answer(form: FormData) {
   "use server"

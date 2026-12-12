@@ -144,6 +144,11 @@ async function loadResources(): Promise<{ resources: Resource[]; isFallback: boo
   }
 }
 
+export const metadata = {
+  title: "Support and resources",
+  description: "Crisis lines and professional support services, with a directory for finding help where you live.",
+}
+
 export default async function ResourcesPage() {
   const { resources, isFallback } = await loadResources()
 
@@ -163,10 +168,10 @@ export default async function ResourcesPage() {
 
       <div className="container mx-auto px-4 py-8">
         {isFallback && (
-          <Card className="mb-8 border-amber-200 bg-amber-50">
+          <Card className="mb-8 border-warn/50 bg-warn-soft">
             <CardContent className="p-4 flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-sm text-amber-800">
+              <AlertTriangle className="h-5 w-5 text-warn-ink shrink-0 mt-0.5" />
+              <p className="text-sm text-warn-ink">
                 This is a minimal list of verified, well-known global resources, not a comprehensive regional
                 directory. If you&apos;re outside the United States, the IASP Crisis Centre Directory below can help
                 you find a local crisis line. In an emergency, contact your local emergency services.
@@ -198,7 +203,7 @@ export default async function ResourcesPage() {
                   <div>
                     <div className="flex items-center space-x-2 mb-2">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
-                      <span className="font-medium text-sm">Service Areas</span>
+                      <span className="font-medium text-sm">Service areas</span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {resource.serviceArea.map((area) => (

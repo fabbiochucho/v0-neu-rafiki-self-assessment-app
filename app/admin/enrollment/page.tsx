@@ -103,10 +103,10 @@ export default function BulkEnrollmentPage() {
         <p className="text-muted-foreground">Import multiple participants at once via CSV</p>
       </div>
 
-      <Alert className="bg-blue-50 border-blue-200">
-        <Info className="h-4 w-4 text-blue-600" />
+      <Alert className="bg-info-soft border-primary/30">
+        <Info className="h-4 w-4 text-info-ink" />
         <AlertTitle>CSV Format</AlertTitle>
-        <AlertDescription className="text-blue-700">
+        <AlertDescription className="text-info-ink">
           Upload a CSV file with columns: email, name, role (one of admin, teacher, hr_staff, or member, defaults to
           member). Only the email is required. Download the template to get started. Each person gets an email and
           becomes a member only when they accept on their Account page.
@@ -169,19 +169,19 @@ participant@school.com,Participant Name,member"
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className={result.successful > 0 ? "text-green-600" : "text-gray-400"} />
+              <CheckCircle2 className={result.successful > 0 ? "text-ok-ink" : "text-muted-foreground"} />
               Enrollment Results
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-lg bg-green-50 p-4">
-                <p className="text-sm text-green-600">Successful</p>
-                <p className="text-3xl font-bold text-green-700">{result.successful}</p>
+              <div className="rounded-lg bg-ok-soft p-4">
+                <p className="text-sm text-ok-ink">Successful</p>
+                <p className="text-3xl font-bold text-ok-ink">{result.successful}</p>
               </div>
-              <div className="rounded-lg bg-red-50 p-4">
-                <p className="text-sm text-red-600">Failed</p>
-                <p className="text-3xl font-bold text-red-700">{result.failed}</p>
+              <div className="rounded-lg bg-danger-soft p-4">
+                <p className="text-sm text-danger-ink">Failed</p>
+                <p className="text-3xl font-bold text-danger-ink">{result.failed}</p>
               </div>
             </div>
 

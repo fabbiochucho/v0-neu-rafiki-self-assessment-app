@@ -10,7 +10,7 @@ import { changeText, loadProfileProgress } from "@/lib/assessment/progress"
 import { followUpAllowed } from "@/lib/entitlements"
 import { UpgradeNotice } from "@/components/upgrade-notice"
 
-export const metadata = { title: "Progress over time | NeuRafiki" }
+export const metadata = { title: "Progress over time" }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
@@ -79,7 +79,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         ) : (
           <>
             {new Set(screenings.map((s) => s.age_group).filter(Boolean)).size > 1 && (
-              <p role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p role="note" className="rounded-md border border-warn/50 bg-warn-soft p-3 text-sm text-warn-ink">
                 These screenings used questions for different age groups. Scores from different question sets
                 can&apos;t be compared directly, so they are shown but not compared.
               </p>

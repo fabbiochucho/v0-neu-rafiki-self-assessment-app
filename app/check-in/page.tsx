@@ -22,6 +22,8 @@ interface HistoryRow {
   shared_at: string | null
 }
 
+export const metadata = { title: "Check-in" }
+
 export default async function CheckInPage({ searchParams }: PageProps) {
   const { from, learner, goal } = await searchParams
   const supabase = await createClient()

@@ -6,7 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ArrowLeft } from "lucide-react"
 
 export const metadata = {
-  title: "FAQ - NeuRafiki",
+  title: "FAQ",
 }
 
 const faqs = [

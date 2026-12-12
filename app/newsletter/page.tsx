@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { SiteHeader } from "@/components/site-header"
 
-export const metadata = { title: "Newsletter | NeuRafiki", robots: { index: false } }
+export const metadata = { title: "Newsletter", robots: { index: false } }
 
 export default async function NewsletterPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams

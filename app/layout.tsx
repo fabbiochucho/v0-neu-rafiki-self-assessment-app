@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Fraunces, JetBrains_Mono, Source_Sans_3 } from "next/font/google"
 import { Analytics } from "@/components/analytics"
 import { DemoBanner } from "@/components/demo/demo-banner"
@@ -26,23 +26,35 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 })
 
+const SITE = (process.env.NEXT_PUBLIC_APP_URL || "https://neurafiki.becomechange.institute").replace(/\/$/, "")
+
 export const metadata: Metadata = {
-  title: "NeuRafiki - Neurodivergent Self-Assessment",
+  metadataBase: new URL(SITE),
+  // A page's own title is shown as "Title | NeuRafiki".
+  title: { default: "NeuRafiki - Neurodivergent Self-Assessment", template: "%s | NeuRafiki" },
   description: "Comprehensive neurodivergent self-assessment platform for African communities",
+  // Each page names its own address as the preferred one.
+  alternates: { canonical: "./" },
+  // The picture on a shared link is drawn by app/opengraph-image.tsx.
   openGraph: {
     title: "NeuRafiki - Neurodivergent Self-Assessment",
     description: "Comprehensive neurodivergent self-assessment platform for African communities",
     type: "website",
     siteName: "NeuRafiki",
-    images: [{ url: "/apple-icon.png", width: 180, height: 180, alt: "NeuRafiki" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "NeuRafiki - Neurodivergent Self-Assessment",
     description: "Comprehensive neurodivergent self-assessment platform for African communities",
-    images: ["/apple-icon.png"],
   },
-  generator: "v0.app",
+}
+
+// The phone's browser bar takes the page's own background colour (--background, light and dark).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9f8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#11131d" },
+  ],
 }
 
 // The per-request CSP nonce (proxy.ts) only reaches pages rendered per

@@ -94,10 +94,10 @@ export default function FollowupsPage() {
   }
 
   const getDueIndicator = (daysUntil: number) => {
-    if (daysUntil < 0) return { label: "Overdue", color: "text-red-600" }
-    if (daysUntil === 0) return { label: "Due Today", color: "text-orange-600" }
-    if (daysUntil <= 7) return { label: `Due in ${daysUntil} days`, color: "text-yellow-600" }
-    return { label: `Due in ${daysUntil} days`, color: "text-green-600" }
+    if (daysUntil < 0) return { label: "Overdue", color: "text-danger-ink" }
+    if (daysUntil === 0) return { label: "Due Today", color: "text-warn-ink" }
+    if (daysUntil <= 7) return { label: `Due in ${daysUntil} days`, color: "text-warn-ink" }
+    return { label: `Due in ${daysUntil} days`, color: "text-ok-ink" }
   }
 
   return (

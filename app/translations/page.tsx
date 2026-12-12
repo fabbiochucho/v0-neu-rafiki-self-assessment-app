@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { saveTranslation } from "./actions"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Review translations | NeuRafiki", robots: { index: false } }
+export const metadata = { title: "Review translations", robots: { index: false } }
 
 const PAGE_SIZE = 25
 const LANGS = { fr: "Français", pt: "Português" } as const

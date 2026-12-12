@@ -11,7 +11,7 @@ import { maskEmail } from "@/lib/staff/pii"
 import { addTag, removeTag, suspendUser, unsuspendUser, type ActionResult } from "@/lib/staff/user-actions"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Bulk action | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Bulk action | NeuRafiki staff" }, robots: { index: false } }
 
 const OPS: Record<string, { label: string; permission: Permission; needsValue: string }> = {
   tag_add: { label: "Add tag", permission: "support.notes", needsValue: "a tag" },
