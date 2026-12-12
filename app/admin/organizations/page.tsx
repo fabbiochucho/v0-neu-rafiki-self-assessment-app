@@ -98,11 +98,11 @@ export default function OrganizationsPage() {
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Edit Organization</DialogTitle>
+              <DialogTitle>Edit organization</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="name">Organization Name</Label>
+                <Label htmlFor="name">Organization name</Label>
                 <Input
                   id="name"
                   value={formData.name}
@@ -111,7 +111,7 @@ export default function OrganizationsPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="domain">Email Domain (optional)</Label>
+                <Label htmlFor="domain">Email domain (optional)</Label>
                 <Input
                   id="domain"
                   value={formData.domain}

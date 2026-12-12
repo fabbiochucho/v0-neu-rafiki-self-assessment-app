@@ -70,7 +70,7 @@ export default async function AdminDashboard() {
                 </Link>
               </Button>
               <Button asChild size="sm" variant="outline">
-                <Link href="/admin/enrollment">
+                <Link href={`/admin/enrollment?org=${org.id}`}>
                   <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
                   Add many members
                 </Link>
