@@ -83,13 +83,13 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
   const getRiskColor = (riskLevel: string) => {
     switch (riskLevel) {
       case "high":
-        return "text-red-800 bg-red-50 border-red-200"
+        return "text-danger-ink bg-danger-soft border-destructive/30"
       case "moderate":
-        return "text-yellow-800 bg-yellow-50 border-yellow-200"
+        return "text-warn-ink bg-warn-soft border-warn/50"
       case "low":
-        return "text-green-800 bg-green-50 border-green-200"
+        return "text-ok-ink bg-ok-soft border-ok/40"
       default:
-        return "text-gray-700 bg-gray-50 border-gray-200"
+        return "text-muted-foreground bg-muted border-border"
     }
   }
 
@@ -178,7 +178,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
             <a href={`/api/assessments/${id}/report`} download={`neurafiki-assessment-report-${id}.pdf`}>
               <Button variant="outline" size="sm">
                 <Download className="h-4 w-4 mr-2" />
-                Export Report
+                Export report
               </Button>
             </a>
           </div>
@@ -191,7 +191,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         <div className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Assessment Results</h1>
+              <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Assessment results</h1>
               <p className="text-muted-foreground">
                 Results for {assessment.user_profiles.preferred_name || assessment.user_profiles.full_name}
               </p>
@@ -206,7 +206,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
               <CardContent className="p-4">
                 <div className="flex items-center space-x-2">
                   <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">Assessment Type</span>
+                  <span className="text-sm font-medium">Assessment type</span>
                 </div>
                 <p className="text-lg font-semibold capitalize mt-1">{assessment.assessment_type.replace("_", " ")}</p>
               </CardContent>
@@ -216,7 +216,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
               <CardContent className="p-4">
                 <div className="flex items-center space-x-2">
                   <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">Domains Assessed</span>
+                  <span className="text-sm font-medium">Domains assessed</span>
                 </div>
                 <p className="text-lg font-semibold mt-1">{results.length}</p>
               </CardContent>
@@ -307,7 +307,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
               <CardContent className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">Score Distribution</span>
+                    <span className="text-sm font-medium">Score distribution</span>
                     <span className="text-sm text-muted-foreground">{result.percentage_score.toFixed(1)}%</span>
                   </div>
                   <Progress value={result.percentage_score} className="h-3" aria-label={`${result.domain_name} score`} />
@@ -339,23 +339,23 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         <ResultsCharts chartData={chartData} riskPieData={riskPieData} />
 
         {/* Overall Risk Assessment Summary */}
-        <Card className={`mt-8 border-2 ${overallRiskLevel === "high" ? "border-red-200 bg-red-50" : overallRiskLevel === "moderate" ? "border-yellow-200 bg-yellow-50" : "border-green-200 bg-green-50"}`}>
+        <Card className={`mt-8 border-2 ${overallRiskLevel === "high" ? "border-destructive/30 bg-danger-soft" : overallRiskLevel === "moderate" ? "border-warn/50 bg-warn-soft" : "border-ok/40 bg-ok-soft"}`}>
           <CardHeader>
             <div className="flex items-center space-x-3">
               {overallRiskLevel === "high" ? (
-                <AlertCircle className="h-6 w-6 text-red-600" />
+                <AlertCircle className="h-6 w-6 text-danger-ink" />
               ) : overallRiskLevel === "moderate" ? (
-                <AlertTriangle className="h-6 w-6 text-yellow-600" />
+                <AlertTriangle className="h-6 w-6 text-warn-ink" />
               ) : (
-                <CheckCircle2 className="h-6 w-6 text-green-600" />
+                <CheckCircle2 className="h-6 w-6 text-ok-ink" />
               )}
-              <CardTitle className={overallRiskLevel === "high" ? "text-red-900" : overallRiskLevel === "moderate" ? "text-yellow-900" : "text-green-900"}>
-                Overall Assessment Summary
+              <CardTitle className={overallRiskLevel === "high" ? "text-danger-ink" : overallRiskLevel === "moderate" ? "text-warn-ink" : "text-ok-ink"}>
+                Overall assessment summary
               </CardTitle>
             </div>
           </CardHeader>
           <CardContent>
-            <p className={`text-sm leading-relaxed ${overallRiskLevel === "high" ? "text-red-800" : overallRiskLevel === "moderate" ? "text-yellow-800" : "text-green-800"}`}>
+            <p className={`text-sm leading-relaxed ${overallRiskLevel === "high" ? "text-danger-ink" : overallRiskLevel === "moderate" ? "text-warn-ink" : "text-ok-ink"}`}>
               {overallRiskLevel === "high"
                 ? "This assessment indicates HIGH indicators across one or more domains. We strongly recommend scheduling a consultation with qualified healthcare professionals for comprehensive evaluation and personalized support planning."
                 : overallRiskLevel === "moderate"
@@ -366,12 +366,12 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         </Card>
 
         {/* Important Disclaimer */}
-        <Card className="mt-8 border-amber-200 bg-amber-50">
+        <Card className="mt-8 border-warn/50 bg-warn-soft">
           <CardHeader>
-            <CardTitle className="text-amber-800">Important Disclaimer</CardTitle>
+            <CardTitle className="text-warn-ink">Important disclaimer</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-amber-700 text-sm leading-relaxed">
+            <p className="text-warn-ink text-sm leading-relaxed">
               These results are for screening purposes only and do not constitute a medical diagnosis. The assessment is
               designed to identify areas that may benefit from further professional evaluation. Please consult with
               qualified healthcare professionals, psychologists, or educational specialists for comprehensive assessment
@@ -384,7 +384,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         {/* Next Steps */}
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle>Next Steps</CardTitle>
+            <CardTitle>Next steps</CardTitle>
             <CardDescription>Recommended actions based on your assessment results</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -392,28 +392,28 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
               <Link href="/dashboard/appointments">
                 <Button variant="outline" className="w-full justify-start bg-transparent">
                   <Calendar className="h-4 w-4 mr-2" />
-                  Schedule Professional Consultation
+                  Schedule professional consultation
                 </Button>
               </Link>
 
               <Link href="/support/resources">
                 <Button variant="outline" className="w-full justify-start bg-transparent">
                   <Heart className="h-4 w-4 mr-2" />
-                  Find Local Support Services
+                  Find local support services
                 </Button>
               </Link>
 
               <Link href="/dashboard/followups">
                 <Button variant="outline" className="w-full justify-start bg-transparent">
                   <TrendingUp className="h-4 w-4 mr-2" />
-                  Schedule Follow-up Assessment
+                  Schedule follow-up assessment
                 </Button>
               </Link>
 
               <Link href="/dashboard/reports">
                 <Button variant="outline" className="w-full justify-start bg-transparent">
                   <Download className="h-4 w-4 mr-2" />
-                  View All Reports
+                  View all reports
                 </Button>
               </Link>
             </div>

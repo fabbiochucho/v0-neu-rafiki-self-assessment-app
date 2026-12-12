@@ -4,7 +4,7 @@ import { staffRole } from "@/lib/staff"
 import { AdminVerify } from "./verify-form"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Staff sign-in | NeuRafiki", robots: { index: false } }
+export const metadata = { title: "Staff sign-in", robots: { index: false } }
 
 export default async function AdminVerifyPage() {
   const who = await staffRole()

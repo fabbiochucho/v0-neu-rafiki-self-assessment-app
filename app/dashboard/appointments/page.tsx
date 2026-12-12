@@ -32,15 +32,15 @@ export default async function AppointmentsPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "scheduled":
-        return "bg-blue-100 text-blue-800"
+        return "bg-info-soft text-info-ink"
       case "completed":
-        return "bg-green-100 text-green-800"
+        return "bg-ok-soft text-ok-ink"
       case "cancelled":
-        return "bg-red-100 text-red-800"
+        return "bg-danger-soft text-danger-ink"
       case "rescheduled":
-        return "bg-yellow-100 text-yellow-800"
+        return "bg-warn-soft text-warn-ink"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-muted-foreground"
     }
   }
 
@@ -94,7 +94,7 @@ export default async function AppointmentsPage() {
                 <Calendar className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">Upcoming</span>
               </div>
-              <p className="text-2xl font-bold mt-1">{upcomingAppointments.length}</p>
+              <p className="text-2xl font-bold tabular-nums mt-1">{upcomingAppointments.length}</p>
             </CardContent>
           </Card>
 
@@ -104,7 +104,7 @@ export default async function AppointmentsPage() {
                 <Clock className="h-4 w-4 text-accent" />
                 <span className="text-sm font-medium">This Week</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {
                   upcomingAppointments.filter((apt) => {
                     const aptDate = new Date(apt.appointment_date)
@@ -123,7 +123,7 @@ export default async function AppointmentsPage() {
                 <Heart className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">Completed</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {appointments?.filter((apt) => apt.status === "completed").length || 0}
               </p>
             </CardContent>
@@ -135,7 +135,7 @@ export default async function AppointmentsPage() {
                 <MapPin className="h-4 w-4 text-accent" />
                 <span className="text-sm font-medium">Providers</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {new Set(appointments?.map((apt) => apt.provider_name).filter(Boolean)).size || 0}
               </p>
             </CardContent>

@@ -11,7 +11,7 @@ import { logAdminAction } from "@/lib/staff/audit"
 import { CONTENT_KINDS, isContentKind, slugify } from "@/lib/content"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Content | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Content | NeuRafiki staff" }, robots: { index: false } }
 
 async function create(formData: FormData) {
   "use server"

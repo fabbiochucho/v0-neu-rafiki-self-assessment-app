@@ -6,7 +6,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service"
 import { requireStaff } from "@/lib/staff"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Audit log | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Audit log | NeuRafiki staff" }, robots: { index: false } }
 
 const PAGE = 50
 type Params = { actor?: string; action?: string; target?: string; from?: string; to?: string; page?: string }

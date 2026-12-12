@@ -10,7 +10,7 @@ import { allowed, requireStaff, staffForAction } from "@/lib/staff"
 import { refundPayment } from "@/lib/staff/refunds"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Payments | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Payments | NeuRafiki staff" }, robots: { index: false } }
 
 const PAGE = 50
 const STATUSES = ["failed", "pending", "successful", "refunded"] as const

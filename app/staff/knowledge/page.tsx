@@ -14,7 +14,7 @@ import { ORIGINS, indexSource, validateSource } from "@/lib/ask/sources"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
-export const metadata = { title: "Approved sources | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Approved sources | NeuRafiki staff" }, robots: { index: false } }
 
 async function create(form: FormData) {
   "use server"

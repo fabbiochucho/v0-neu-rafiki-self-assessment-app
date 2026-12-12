@@ -32,14 +32,14 @@ export function ValidatedInput({
       <div className="relative">
         <Input
           id={inputId}
-          className={`${error ? "border-destructive" : successMessage ? "border-green-500" : ""} ${className}`}
+          className={`${error ? "border-destructive" : successMessage ? "border-ok/40" : ""} ${className}`}
           {...props}
         />
         {error && (
           <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-destructive" />
         )}
         {successMessage && !error && (
-          <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500" />
+          <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ok-ink" />
         )}
       </div>
       {error && <p className="text-sm text-destructive flex items-center gap-1">{error}</p>}

@@ -76,7 +76,7 @@ test("the contact form's message arrives by email", async ({ page }) => {
   await page.locator("#email").fill("sender@example.com")
   await page.locator("#subject").fill(subject)
   await page.locator("#message").fill("This is a message from the end-to-end test. Please ignore it.")
-  await page.getByRole("button", { name: "Send Message" }).click()
+  await page.getByRole("button", { name: "Send message" }).click()
   await expect(page.getByText("Message sent")).toBeVisible()
   await expect.poll(() => emailSubjects(process.env.CONTACT_INBOX_EMAIL ?? "")).toContain(`[NeuRafiki contact] ${subject}`)
 

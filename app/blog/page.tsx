@@ -7,7 +7,7 @@ import { CONTENT_KINDS, isContentKind } from "@/lib/content"
 // Posts written on /staff/content. Refreshed when staff publish, and every 5 minutes.
 export const revalidate = 300
 export const metadata = {
-  title: "Blog, news and training | NeuRafiki",
+  title: "Blog, news and training",
   description: "Articles, news, training and announcements from NeuRafiki.",
 }
 

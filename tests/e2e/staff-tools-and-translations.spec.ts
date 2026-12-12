@@ -67,7 +67,7 @@ test("staff team, notes, tags and bulk actions: only the right role, every chang
   await expect(sp.getByText(/0800/)).toHaveCount(0)
   // Nor on the public sign-in error page.
   await sp.goto("/auth/error?error=Call+0800+e2e+now")
-  await expect(sp.getByRole("heading", { name: "Authentication Error" })).toBeVisible()
+  await expect(sp.getByRole("heading", { name: "Authentication error" })).toBeVisible()
   await expect(sp.getByText(/0800/)).toHaveCount(0)
   await sp.goto(notesUrl)
 

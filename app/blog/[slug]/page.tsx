@@ -22,7 +22,7 @@ async function load(slug: string) {
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
   const post = await load((await props.params).slug)
-  return post ? { title: `${post.title} | NeuRafiki`, description: post.summary || undefined } : { title: "Not found | NeuRafiki" }
+  return post ? { title: post.title, description: post.summary || undefined } : { title: "Not found" }
 }
 
 export default async function PostPage(props: { params: Promise<{ slug: string }> }) {
@@ -43,7 +43,7 @@ export default async function PostPage(props: { params: Promise<{ slug: string }
         )}
         {post.cover_image_url && (
           // eslint-disable-next-line @next/next/no-img-element -- images are unoptimised site-wide
-          <img src={post.cover_image_url} alt="" className="w-full rounded-xl" />
+          <img src={post.cover_image_url} alt="" className="w-full aspect-[16/9] object-cover rounded-xl" />
         )}
         {post.summary && <p className="text-lg text-muted-foreground">{post.summary}</p>}
         <ContentBody body={post.body} />

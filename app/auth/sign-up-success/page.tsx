@@ -5,6 +5,8 @@ import Link from "next/link"
 import { Mail, CheckCircle } from "lucide-react"
 import { ResendConfirmation } from "@/components/auth/resend-confirmation"
 
+export const metadata = { title: "Check your email", robots: { index: false } }
+
 // Shown right after sign-up ("check your email") and again when the person
 // clicks the link in that email (Supabase sends them back here with ?code=).
 export default async function SignUpSuccessPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {

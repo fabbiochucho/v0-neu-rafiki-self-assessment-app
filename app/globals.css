@@ -22,6 +22,17 @@
   --accent-foreground: 228 24% 16%;
   --destructive: 4 74% 40%;
   --destructive-foreground: 0 0% 100%;
+  /* Notices: a pale ground and a dark ink in the threads' own hues (gold, the site's red, teal, indigo). */
+  --warn: 39 64% 53%;
+  --warn-soft: 40 75% 93%;
+  --warn-ink: 32 70% 24%;
+  --danger-soft: 4 60% 95%;
+  --danger-ink: 4 74% 30%;
+  --ok: 169 48% 35%;
+  --ok-soft: 165 35% 93%;
+  --ok-ink: 169 55% 20%;
+  --info-soft: 229 40% 95%;
+  --info-ink: 229 41% 30%;
   --border: 230 15% 87%;
   --input: 230 15% 80%;
   --ring: 229 41% 39%;
@@ -68,6 +79,16 @@
   --accent-foreground: 40 20% 94%;
   --destructive: 4 80% 70%;
   --destructive-foreground: 230 25% 9%;
+  --warn: 39 64% 63%;
+  --warn-soft: 39 40% 16%;
+  --warn-ink: 39 70% 80%;
+  --danger-soft: 4 40% 16%;
+  --danger-ink: 4 80% 82%;
+  --ok: 169 45% 60%;
+  --ok-soft: 169 30% 14%;
+  --ok-ink: 169 45% 76%;
+  --info-soft: 229 30% 18%;
+  --info-ink: 229 70% 86%;
   --border: 230 15% 22%;
   --input: 230 15% 28%;
   --ring: 229 70% 80%;
@@ -105,6 +126,16 @@
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-warn: hsl(var(--warn));
+  --color-warn-soft: hsl(var(--warn-soft));
+  --color-warn-ink: hsl(var(--warn-ink));
+  --color-danger-soft: hsl(var(--danger-soft));
+  --color-danger-ink: hsl(var(--danger-ink));
+  --color-ok: hsl(var(--ok));
+  --color-ok-soft: hsl(var(--ok-soft));
+  --color-ok-ink: hsl(var(--ok-ink));
+  --color-info-soft: hsl(var(--info-soft));
+  --color-info-ink: hsl(var(--info-ink));
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -137,6 +168,18 @@
 @layer base {
   * {
     @apply border-border;
+  }
+  html {
+    /* Phones: no grey flash on tap (every control has its own pressed state), no enlarged text in landscape. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* A tap acts at once: no wait to see whether it is a double-tap zoom. Pinch zoom still works. */
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
   }
   body {
     @apply bg-background text-foreground;

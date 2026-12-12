@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/site-header"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Ask - NeuRafiki", robots: { index: false } }
+export const metadata = { title: "Ask", robots: { index: false } }
 
 interface MyQuestion {
   id: string

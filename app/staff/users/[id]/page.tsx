@@ -30,7 +30,7 @@ import { refundPayment } from "@/lib/staff/refunds"
 import { FEATURES, clearFeatureCache, isFeatureKey } from "@/lib/features"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "User | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "User | NeuRafiki staff" }, robots: { index: false } }
 
 const TABS = { overview: "Overview", billing: "Billing", activity: "Activity", notes: "Notes and tags", features: "Features" } as const
 type Tab = keyof typeof TABS

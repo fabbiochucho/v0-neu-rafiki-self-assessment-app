@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal-page"
 import { LEGAL_CONTACT_EMAIL, LEGAL_OWNER } from "@/lib/legal"
 
 export const metadata = {
-  title: "Accessibility statement | NeuRafiki",
+  title: "Accessibility statement",
   description: "The accessibility standard NeuRafiki works to, what we know still needs fixing, and how to tell us about a problem.",
 }
 

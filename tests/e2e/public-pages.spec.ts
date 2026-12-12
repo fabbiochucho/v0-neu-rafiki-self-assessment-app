@@ -14,7 +14,7 @@ for (const path of ["/about", "/faq", "/contact", "/blog", "/support/resources"]
 
 test("contact form rejects an empty submission client-side", async ({ page }) => {
   await page.goto("/contact")
-  await page.getByRole("button", { name: "Send Message" }).click()
+  await page.getByRole("button", { name: "Send message" }).click()
   // Validation errors render inline rather than submitting -- the page
   // should not navigate away or show the "Message sent" success state.
   await expect(page.getByText("Message sent")).toHaveCount(0)

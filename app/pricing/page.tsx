@@ -7,7 +7,7 @@ import { SUBSCRIPTION_TIERS, type SubscriptionTierKey } from "@/lib/constants/su
 import { ArrowLeft, Check } from "lucide-react"
 
 export const metadata = {
-  title: "Pricing - NeuRafiki",
+  title: "Pricing",
   description: "What is free on NeuRafiki and what the Premium plan adds.",
 }
 

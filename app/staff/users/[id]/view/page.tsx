@@ -10,7 +10,7 @@ import { logAdminAction } from "@/lib/staff/audit"
 import { getPlan } from "@/lib/entitlements"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "View as | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "View as | NeuRafiki staff" }, robots: { index: false } }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const date = (d: string | null) => (d ? d.slice(0, 10) : "–")
@@ -68,7 +68,7 @@ export default async function ViewAsPage({
 
   return (
     <div>
-      <div role="status" className="sticky top-0 z-50 bg-amber-300 text-black px-4 py-3 text-sm font-medium flex flex-wrap justify-between gap-2">
+      <div role="status" className="sticky top-0 z-50 bg-warn text-black px-4 py-3 text-sm font-medium flex flex-wrap justify-between gap-2">
         <span>Viewing {firstName}&apos;s account as {staff.email}. Read-only. Reason: {reason}</span>
         <Link href={`/staff/users/${id}`} className="underline font-semibold">Exit</Link>
       </div>

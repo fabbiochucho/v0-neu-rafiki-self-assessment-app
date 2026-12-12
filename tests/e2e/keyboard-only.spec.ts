@@ -66,7 +66,7 @@ test("keyboard only: skip link, sign in, add a person, finish a screening", asyn
   await page.keyboard.type("Keyboard Person")
   await tabTo(page, page.getByLabel("Age", { exact: true }))
   await page.keyboard.type("30")
-  await tabTo(page, page.getByRole("button", { name: /Create Profile/ }))
+  await tabTo(page, page.getByRole("button", { name: /Create profile/ }))
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/dashboard\/profiles$/)
 

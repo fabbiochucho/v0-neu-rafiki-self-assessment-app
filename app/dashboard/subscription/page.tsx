@@ -129,7 +129,7 @@ export default function SubscriptionPage() {
 
         <Card className="mb-10">
           <CardHeader>
-            <CardTitle>Current Plan</CardTitle>
+            <CardTitle>Current plan</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -186,7 +186,7 @@ export default function SubscriptionPage() {
                     disabled={isCurrent || tier === "free" || upgradingTier === tier}
                     onClick={() => handleUpgrade(tier)}
                   >
-                    {isCurrent ? "Current Plan" : upgradingTier === tier ? "Redirecting..." : "Choose Plan"}
+                    {isCurrent ? "Current plan" : upgradingTier === tier ? "Redirecting..." : "Choose plan"}
                   </Button>
                 </CardContent>
               </Card>

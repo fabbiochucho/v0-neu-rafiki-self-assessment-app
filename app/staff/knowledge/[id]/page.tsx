@@ -11,7 +11,7 @@ import { canApproveEditorial, canReviewClinically, indexSource } from "@/lib/ask
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 120
-export const metadata = { title: "Source | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Source | NeuRafiki staff" }, robots: { index: false } }
 
 const back = (id: string, msg: string): never => redirect(`/staff/knowledge/${id}?msg=${staffMsg(msg)}`)
 const noteFrom = (form: FormData) => String(form.get("note") ?? "").trim().slice(0, 500)

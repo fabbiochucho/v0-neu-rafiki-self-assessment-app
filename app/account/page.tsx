@@ -46,6 +46,8 @@ function EntitlementList({ items }: { items: [string, boolean][] }) {
   )
 }
 
+export const metadata = { title: "Account" }
+
 export default async function AccountPage() {
   const supabase = await createClient()
   const {

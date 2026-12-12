@@ -6,7 +6,7 @@ import { requireStaff } from "@/lib/staff"
 import { NewsletterComposer } from "./composer"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Newsletter | NeuRafiki", robots: { index: false } }
+export const metadata = { title: "Newsletter", robots: { index: false } }
 
 export default async function AdminNewsletterPage() {
   await requireStaff("newsletter.send")

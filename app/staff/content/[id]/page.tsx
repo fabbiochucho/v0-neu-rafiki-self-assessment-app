@@ -14,7 +14,7 @@ import { logAdminAction } from "@/lib/staff/audit"
 import { CONTENT_KINDS, isContentKind, slugify, type ContentItem } from "@/lib/content"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Edit post | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "Edit post | NeuRafiki staff" }, robots: { index: false } }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }

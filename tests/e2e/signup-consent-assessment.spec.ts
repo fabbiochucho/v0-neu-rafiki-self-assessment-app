@@ -21,7 +21,7 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
   await page.goto("/dashboard/profiles/new")
   await page.getByLabel("Full Name *").fill("Self Profile")
   await page.getByLabel("Age", { exact: true }).fill("30")
-  await page.getByRole("button", { name: /Create Profile/ }).click()
+  await page.getByRole("button", { name: /Create profile/ }).click()
   await expect(page).toHaveURL(/dashboard\/profiles$/)
 
   await page.goto("/assessment/start")
@@ -60,6 +60,6 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
     await page.getByRole("button", { name: /^(Next|Review answers)$/ }).click()
   }
 
-  await expect(page.getByRole("heading", { name: "Assessment Results" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Assessment results" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Screening results" })).toBeVisible()
 })

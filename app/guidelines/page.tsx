@@ -4,7 +4,7 @@ import { ThreadMark } from "@/components/afro/thread-mark"
 import { LEGAL_CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal"
 
 export const metadata = {
-  title: "Community guidelines | NeuRafiki",
+  title: "Community guidelines",
   description: "How to use NeuRafiki well: respectful, honest and private screening for neurodivergent people across Africa.",
 }
 

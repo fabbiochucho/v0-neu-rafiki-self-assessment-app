@@ -65,7 +65,7 @@ export default async function ProfilesPage() {
             <Link href="/dashboard/profiles/new">
               <Button>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Profile
+                Add profile
               </Button>
             </Link>
           </div>
@@ -87,9 +87,9 @@ export default async function ProfilesPage() {
             <CardContent className="p-4">
               <div className="flex items-center space-x-2">
                 <Users className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Total Profiles</span>
+                <span className="text-sm font-medium">Total profiles</span>
               </div>
-              <p className="text-2xl font-bold mt-1">{userProfiles?.length || 0}</p>
+              <p className="text-2xl font-bold tabular-nums mt-1">{userProfiles?.length || 0}</p>
             </CardContent>
           </Card>
 
@@ -99,7 +99,7 @@ export default async function ProfilesPage() {
                 <BarChart3 className="h-4 w-4 text-accent" />
                 <span className="text-sm font-medium">Assessed</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {userProfiles?.filter((p) => p.assessments && p.assessments.length > 0).length || 0}
               </p>
             </CardContent>
@@ -111,7 +111,7 @@ export default async function ProfilesPage() {
                 <Calendar className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">Adults</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {userProfiles?.filter((p) => {
                   const age = p.age || getAgeFromBirthDate(p.date_of_birth)
                   return age && age >= 18
@@ -126,7 +126,7 @@ export default async function ProfilesPage() {
                 <Heart className="h-4 w-4 text-accent" />
                 <span className="text-sm font-medium">Children</span>
               </div>
-              <p className="text-2xl font-bold mt-1">
+              <p className="text-2xl font-bold tabular-nums mt-1">
                 {userProfiles?.filter((p) => {
                   const age = p.age || getAgeFromBirthDate(p.date_of_birth)
                   return age && age < 18
@@ -139,12 +139,12 @@ export default async function ProfilesPage() {
         {/* Profiles List */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-2xl font-bold">All Profiles</h2>
+            <h2 className="text-2xl font-bold">All profiles</h2>
             {userProfiles && userProfiles.length < 5 && (
               <Link href="/dashboard/profiles/new">
                 <Button variant="outline">
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Another Profile
+                  Add another profile
                 </Button>
               </Link>
             )}
@@ -259,9 +259,9 @@ export default async function ProfilesPage() {
 
         {/* Profile Limit Notice */}
         {userProfiles && userProfiles.length >= 5 && (
-          <Card className="mt-6 border-amber-200 bg-amber-50">
+          <Card className="mt-6 border-warn/50 bg-warn-soft">
             <CardContent className="p-4">
-              <p className="text-amber-800 text-sm">
+              <p className="text-warn-ink text-sm">
                 You&apos;ve reached the maximum of 5 profiles for individual accounts. Consider upgrading to an organization
                 account for unlimited profiles and additional features.
               </p>

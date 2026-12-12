@@ -4,7 +4,7 @@ import { LEGAL_CONTACT_EMAIL, LEGAL_ENTITY, LEGAL_OWNER } from "@/lib/legal"
 import { ORG_REPORT_TERMS } from "@/lib/org-reports"
 
 export const metadata = {
-  title: "Terms of use | NeuRafiki",
+  title: "Terms of use",
   description: "The rules for using NeuRafiki: screening not diagnosis, accounts, children, payments and the AI companion.",
 }
 

@@ -4,7 +4,7 @@ import { LEGAL_CONTACT_EMAIL, LEGAL_OWNER } from "@/lib/legal"
 import { DPO_CLAUSE } from "@/lib/dpo"
 
 export const metadata = {
-  title: "Privacy policy | NeuRafiki",
+  title: "Privacy policy",
   description: "What NeuRafiki collects, why, who processes it, and how to access or delete your data.",
 }
 

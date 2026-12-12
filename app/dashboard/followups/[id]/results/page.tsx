@@ -47,21 +47,21 @@ export default function FollowupResultsPage() {
   })
 
   const getTrendIcon = (change: number) => {
-    if (change > 0) return <TrendingUp className="h-4 w-4 text-green-600" />
-    if (change < 0) return <TrendingDown className="h-4 w-4 text-red-600" />
-    return <Minus className="h-4 w-4 text-gray-400" />
+    if (change > 0) return <TrendingUp className="h-4 w-4 text-ok-ink" />
+    if (change < 0) return <TrendingDown className="h-4 w-4 text-danger-ink" />
+    return <Minus className="h-4 w-4 text-muted-foreground" />
   }
 
   const getTrendColor = (change: number) => {
-    if (change > 0) return "text-green-600"
-    if (change < 0) return "text-red-600"
-    return "text-gray-600"
+    if (change > 0) return "text-ok-ink"
+    if (change < 0) return "text-danger-ink"
+    return "text-muted-foreground"
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Follow-Up Assessment Results</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Follow-up assessment results</h1>
         <p className="text-muted-foreground">Longitudinal progress tracking and change analysis</p>
       </div>
 
@@ -121,9 +121,9 @@ export default function FollowupResultsPage() {
               )}
 
               {result.recommendations && (
-                <div className="bg-blue-50 p-3 rounded-lg">
-                  <p className="font-medium text-sm text-blue-900">Recommendations</p>
-                  <p className="text-sm text-blue-800">{result.recommendations}</p>
+                <div className="bg-info-soft p-3 rounded-lg">
+                  <p className="font-medium text-sm text-info-ink">Recommendations</p>
+                  <p className="text-sm text-info-ink">{result.recommendations}</p>
                 </div>
               )}
             </CardContent>

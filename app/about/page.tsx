@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
 
 export const metadata = {
-  title: "About - NeuRafiki",
+  title: "About",
 }
 
 const link = "underline underline-offset-4 hover:text-primary"

@@ -17,7 +17,7 @@ import { telegramApi, telegramConfigured } from "@/lib/telegram/api"
 import { siteUrl } from "@/lib/newsletter"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "System health | NeuRafiki staff", robots: { index: false } }
+export const metadata = { title: { absolute: "System health | NeuRafiki staff" }, robots: { index: false } }
 
 const KIND_LABELS: Record<string, string> = {
   signup_burst_domain: "Many sign-ups from one email domain",
