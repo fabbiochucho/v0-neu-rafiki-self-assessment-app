@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils"
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/organizations", label: "Organizations", icon: Users },
-  { href: "/admin/questions", label: "Question Bank", icon: BookOpen },
-  { href: "/admin/enrollment", label: "Bulk Enrollment", icon: FileText },
-  { href: "/admin/reports", label: "Group Reports", icon: BarChart3 },
+  { href: "/admin/questions", label: "Question bank", icon: BookOpen },
+  { href: "/admin/enrollment", label: "Bulk enrollment", icon: FileText },
+  { href: "/admin/reports", label: "Group reports", icon: BarChart3 },
 ]
 
 /**
