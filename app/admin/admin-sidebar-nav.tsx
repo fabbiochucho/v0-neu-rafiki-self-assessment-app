@@ -24,7 +24,7 @@ export function AdminSidebarNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="space-y-2 px-3">
+    <nav className="flex flex-wrap gap-1 px-3 pb-3 md:block md:space-y-2 md:pb-0">
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
         // "/admin" should only be active on an exact match; nested routes
         // (e.g. /admin/organizations/[id]/members) should keep their parent
