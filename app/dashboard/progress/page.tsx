@@ -50,7 +50,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         <div>
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Progress over time</h1>
           <p className="text-muted-foreground">
-            Compare a profile&apos;s completed screenings. A lower score means fewer indicators were noticed. This is
+            Compare a profile&apos;s completed assessments. A lower score means fewer indicators were noticed. This is
             screening, not a diagnosis, and a change in score is not proof of a change in the person.
           </p>
         </div>
@@ -70,9 +70,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         {screenings.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center space-y-4">
-              <p>{loaded ? `${loaded.name} has no completed screenings yet.` : "Create a profile and complete a screening to see progress here."}</p>
+              <p>{loaded ? `${loaded.name} has no completed assessments yet.` : "Create a profile and complete an assessment to see progress here."}</p>
               <Button asChild>
-                <Link href="/assessment/start">Start a screening</Link>
+                <Link href="/assessment/start">Start an assessment</Link>
               </Button>
             </CardContent>
           </Card>
@@ -80,13 +80,13 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           <>
             {new Set(screenings.map((s) => s.age_group).filter(Boolean)).size > 1 && (
               <p role="note" className="rounded-md border border-warn/50 bg-warn-soft p-3 text-sm text-warn-ink">
-                These screenings used questions for different age groups. Scores from different question sets
+                These assessments used questions for different age groups. Scores from different question sets
                 can&apos;t be compared directly, so they are shown but not compared.
               </p>
             )}
             {screenings.length === 1 && (
               <p role="status" className="rounded-md border p-3 text-sm">
-                There is one completed screening so far. Complete another later to see how things change.{" "}
+                There is one completed assessment so far. Complete another later to see how things change.{" "}
                 <Link href="/dashboard/followups" className="underline">
                   Set a follow-up reminder
                 </Link>
@@ -97,10 +97,10 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
             <Card>
               <CardHeader>
                 <CardTitle>
-                  <h2>Change since the previous screening</h2>
+                  <h2>Change since the previous assessment</h2>
                 </CardTitle>
                 <CardDescription>
-                  Compared only with the last screening answered by the same kind of person (for example, a parent
+                  Compared only with the last assessment answered by the same kind of person (for example, a parent
                   with a parent) and using the same age group&apos;s questions. A small change is shown as about the
                   same: less than 5 points, or less than two answers&apos; worth in a short area.
                 </CardDescription>
@@ -124,13 +124,13 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                 <CardTitle>
                   <h2>Scores by area</h2>
                 </CardTitle>
-                <CardDescription>Percentage score at each screening, oldest first. The table below has the same numbers.</CardDescription>
+                <CardDescription>Percentage score at each assessment, oldest first. The table below has the same numbers.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {screenings.length > 1 && <ProgressChart data={chartData} domains={domains} />}
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
-                    <caption className="sr-only">Percentage score and indication level for each area at each completed screening</caption>
+                    <caption className="sr-only">Percentage score and indication level for each area at each completed assessment</caption>
                     <thead>
                       <tr className="border-b text-left">
                         <th scope="col" className="py-2 pr-4 font-medium">Completed</th>

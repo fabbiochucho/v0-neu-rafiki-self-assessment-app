@@ -12,7 +12,7 @@ import { AssessmentStartForm } from "@/components/assessment/assessment-start-fo
 import { Companion } from "@/components/companion/companion"
 import { isCompanionConfigured } from "@/lib/entitlements"
 
-export const metadata = { title: "Start a new screening" }
+export const metadata = { title: "Start a new assessment" }
 
 export default async function AssessmentStartPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams
@@ -71,14 +71,14 @@ export default async function AssessmentStartPage({ searchParams }: { searchPara
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Start a new screening</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Start a new assessment</h1>
           <p className="text-muted-foreground">
-            A high-depth screening, taken one area at a time. It offers structured screening and referral support; it
+            A high-depth assessment, taken one area at a time. It offers structured screening and referral support; it
             does not diagnose any condition.
           </p>
           {from === "anda" && (
             <p role="status" className="mt-4 p-3 rounded-lg border bg-primary/5 text-sm">
-              Welcome from ANDA. This screening happens in NeuRafiki, and your answers stay here. Afterwards you can
+              Welcome from ANDA. This assessment happens in NeuRafiki, and your answers stay here. Afterwards you can
               choose whether to share a summary of the results with ANDA.
             </p>
           )}
@@ -135,7 +135,7 @@ export default async function AssessmentStartPage({ searchParams }: { searchPara
                   <div>
                     <Badge className="mb-2">Baseline Assessment</Badge>
                     <p className="text-sm text-muted-foreground">
-                      A first, in-depth screening across the areas you choose.
+                      A first, in-depth assessment across the areas you choose.
                     </p>
                   </div>
                   <div>

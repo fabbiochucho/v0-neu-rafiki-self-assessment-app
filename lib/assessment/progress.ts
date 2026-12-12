@@ -66,7 +66,7 @@ export const TREND_TEXT: Record<Trend, string> = {
 export function changeText(d: DomainProgress): string {
   if (d.trend && d.change !== null) return `${TREND_TEXT[d.trend]} (${d.change > 0 ? "+" : ""}${d.change} points)`
   return d.reason === "age_group"
-    ? "Not compared: the last screening used a different age group's questions"
+    ? "Not compared: the last assessment used a different age group's questions"
     : "Nothing to compare yet"
 }
 

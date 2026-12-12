@@ -45,7 +45,7 @@ export default async function AdminDashboard() {
       <div>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Your organisations</h1>
         <p className="text-muted-foreground">
-          Manage who belongs to your organisation. Screening answers and results stay in each member&apos;s own
+          Manage who belongs to your organisation. Assessment answers and results stay in each member&apos;s own
           account; you can&apos;t see them here.
         </p>
       </div>

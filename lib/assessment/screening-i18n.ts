@@ -28,7 +28,7 @@ export function offeredScreeningLanguages() {
 
 const en = {
   dashboard: "Dashboard",
-  screeningFor: "Screening for {name}",
+  screeningFor: "Assessment for {name}",
   answeredBy: "Answered by: {who}",
   saveLater: "Save and continue later",
   displayOptions: "Display options",

@@ -345,7 +345,7 @@ export default async function UserPage({
                     <form action={act} className="mt-3 space-y-2">
                       <input type="hidden" name="uid" value={id} />
                       <input type="hidden" name="op" value="delete" />
-                      <p>The account is suspended now and permanently deleted after 30 days, with its profiles, screenings and check-ins. Payment records are kept. If they run an organisation, it must be handed over first.</p>
+                      <p>The account is suspended now and permanently deleted after 30 days, with its profiles, assessments and check-ins. Payment records are kept. If they run an organisation, it must be handed over first.</p>
                       <label htmlFor="d-reason" className="block">Reason</label>
                       <Input id="d-reason" name="reason" maxLength={500} />
                       <label htmlFor="d-confirm" className="block">Type the account&apos;s email to confirm</label>
@@ -454,7 +454,7 @@ async function ActivityTab({ uid }: { uid: string }) {
   // Dates and types only: screening answers and results are encrypted health data.
   const events = [
     ...(admin ?? []).map((a) => ({ id: `a${a.id}`, at: a.created_at, who: `Staff: ${a.actor_email}`, what: a.action })),
-    ...(screenings ?? []).map((x) => ({ id: `s${x.id}`, at: x.completed_at ?? x.started_at, who: "Account activity", what: `screening (${x.assessment_type}) ${x.status}` })),
+    ...(screenings ?? []).map((x) => ({ id: `s${x.id}`, at: x.completed_at ?? x.started_at, who: "Account activity", what: `assessment (${x.assessment_type}) ${x.status}` })),
     ...(checkIns ?? []).map((c) => ({ id: `c${c.id}`, at: c.created_at, who: "Account activity", what: "check-in logged" })),
   ]
     .filter((e) => e.at)
@@ -498,7 +498,7 @@ async function NotesTab({ uid, tags }: { uid: string; tags: string[] }) {
       <Card>
         <CardHeader><CardTitle className="text-lg">Internal notes</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">Only staff see these. Don&apos;t paste screening answers, results or health details here.</p>
+          <p className="text-sm text-muted-foreground">Only staff see these. Don&apos;t paste assessment answers, results or health details here.</p>
           <form action={notes} className="space-y-2">
             {hidden("add")}
             <label htmlFor="n-body" className="sr-only">New note</label>

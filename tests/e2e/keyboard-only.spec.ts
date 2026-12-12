@@ -75,7 +75,7 @@ test("keyboard only: skip link, sign in, add a person, finish a screening", asyn
   await choose(page, page.getByLabel(/Who is answering the questions/), /self-report/)
   await tabTo(page, page.locator('button[role="checkbox"]').first())
   await page.keyboard.press("Space")
-  await tabTo(page, page.getByRole("button", { name: /Begin screening/ }))
+  await tabTo(page, page.getByRole("button", { name: /Begin assessment/ }))
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/\/assessment\/.+\/questions/)
 
@@ -96,5 +96,5 @@ test("keyboard only: skip link, sign in, add a person, finish a screening", asyn
     // Wait for the next question (or the review page) before going round again.
     await expect.poll(async () => (await page.getByRole("heading").allInnerTexts()).join("|") !== before.join("|") || !(await page.locator('button[role="radio"]').first().isVisible().catch(() => false))).toBe(true).catch(() => {})
   }
-  await expect(page.getByRole("heading", { name: "Screening results" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Your scores" })).toBeVisible()
 })

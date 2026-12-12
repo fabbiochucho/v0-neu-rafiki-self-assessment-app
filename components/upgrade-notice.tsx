@@ -17,7 +17,7 @@ export function UpgradeNotice({ feature }: { feature: string }) {
             <h1>{feature} is part of Premium</h1>
           </CardTitle>
           <CardDescription>
-            Screening and your results stay free. Premium adds follow-up reminders and progress over time. It is paid
+            Assessment and your results stay free. Premium adds follow-up reminders and progress over time. It is paid
             one month at a time and never renews automatically.
           </CardDescription>
         </CardHeader>

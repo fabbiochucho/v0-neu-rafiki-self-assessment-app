@@ -70,7 +70,7 @@ export function ResultsReportDocument({ data }: { data: ReportData }) {
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.title}>NeuRafiki Assessment Results</Text>
-          <Text style={styles.subtitle}>Screening summary for {data.respondentName}</Text>
+          <Text style={styles.subtitle}>Assessment summary for {data.respondentName}</Text>
           <View style={styles.metaRow}>
             <View>
               <Text style={styles.metaLabel}>Assessment Type</Text>

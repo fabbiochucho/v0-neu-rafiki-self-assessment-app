@@ -5,7 +5,7 @@ import { LEGAL_CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal"
 
 export const metadata = {
   title: "Community guidelines",
-  description: "How to use NeuRafiki well: respectful, honest and private screening for neurodivergent people across Africa.",
+  description: "How to use NeuRafiki well: respectful, honest and private assessment for neurodivergent people across Africa.",
 }
 
 const PRINCIPLES = [
@@ -28,8 +28,8 @@ const SECTIONS = [
     ],
   },
   {
-    title: "Screening honestly",
-    description: "A screening is only useful when it reflects real life.",
+    title: "Answering honestly",
+    description: "An assessment is only useful when it reflects real life.",
     thread: "var(--thread-gold)",
     rules: [
       "Answer based on what you see day to day. There are no right or wrong answers.",
@@ -83,7 +83,7 @@ const SECTIONS = [
 
 const LEVELS = [
   { level: "Minor", text: "A reminder, and the content edited or removed." },
-  { level: "Serious", text: "Account features restricted. For example: screening someone without permission, or sharing their results." },
+  { level: "Serious", text: "Account features restricted. For example: assessing someone without permission, or sharing their results." },
   {
     level: "Severe",
     text: "Account closed, and serious matters reported to the authorities. For example: exploiting or endangering a child, fraud.",

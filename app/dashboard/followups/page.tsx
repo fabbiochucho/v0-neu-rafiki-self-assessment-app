@@ -110,7 +110,7 @@ export default function FollowupsPage() {
         <div>
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Follow-up assessments</h1>
           <p className="text-muted-foreground">
-            Set a reminder to screen again. When a follow-up is due, start a new screening for that profile; finishing
+            Set a reminder to screen again. When a follow-up is due, start a new assessment for that profile; finishing
             it moves the schedule on to the next date.
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function FollowupsPage() {
                           <Badge className="mt-1 capitalize">{schedule.followup_type}</Badge>
                         </div>
                         <Button size="sm" asChild>
-                          <Link href="/assessment/start">Start screening</Link>
+                          <Link href="/assessment/start">Start assessment</Link>
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => setStatus(schedule.id, "paused")}>
                           Pause
@@ -229,7 +229,7 @@ export default function FollowupsPage() {
       )}
 
       <p className="text-sm text-muted-foreground">
-        Results of every screening are under{" "}
+        Results of every assessment are under{" "}
         <Link href="/dashboard/reports" className="underline">
           Reports
         </Link>

@@ -9,7 +9,7 @@ export const FEATURES = {
   "ai.ask": "Approved answers (companion and /ask)",
   "ai.companion.freeform": "Companion general reply when no approved answer",
   "ai.ask.handoff": "Ask a clinician (needs a clinical reviewer)",
-  "assessment.start": "Starting a screening",
+  "assessment.start": "Starting an assessment",
   check_ins: "Check-ins",
   "org.reports": "Group reports for an organisation (set per organisation ID)",
 } as const

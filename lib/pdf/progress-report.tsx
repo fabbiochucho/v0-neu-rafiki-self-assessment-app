@@ -30,10 +30,10 @@ export function ProgressReportDocument({ data }: { data: ProgressReportData }) {
       <Page size="A4" style={styles.page}>
         <Text style={styles.title}>NeuRafiki progress report</Text>
         <Text style={styles.subtitle}>
-          Completed screenings for {data.name}, oldest first. A lower score means fewer indicators were noticed.
+          Completed assessments for {data.name}, oldest first. A lower score means fewer indicators were noticed.
         </Text>
 
-        <Text style={styles.sectionTitle}>Change since the previous screening</Text>
+        <Text style={styles.sectionTitle}>Change since the previous assessment</Text>
         {data.progress.map((d) => (
           <View key={d.domain} style={styles.row}>
             <Text>{d.domain}</Text>
@@ -41,12 +41,12 @@ export function ProgressReportDocument({ data }: { data: ProgressReportData }) {
           </View>
         ))}
         <Text style={{ ...styles.muted, marginTop: 6, fontSize: 9 }}>
-          Compared only with the last screening answered by the same kind of person and using the same age group&apos;s
+          Compared only with the last assessment answered by the same kind of person and using the same age group&apos;s
           questions. A small change is shown as about the same: less than 5 points, or less than two answers&apos; worth
           in a short area.
         </Text>
 
-        <Text style={styles.sectionTitle}>Scores at each screening</Text>
+        <Text style={styles.sectionTitle}>Scores at each assessment</Text>
         {data.screenings.map((s) => (
           <View key={s.id} style={styles.card} wrap={false}>
             <Text style={styles.cardTitle}>
@@ -68,7 +68,7 @@ export function ProgressReportDocument({ data }: { data: ProgressReportData }) {
           <Text style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 4 }}>Important</Text>
           <Text style={styles.disclaimerText}>
             These results are for screening only and are not a medical diagnosis. A change in score between two
-            screenings is not proof of a change in the person: answers vary with who answers, the setting and the day.
+            assessments is not proof of a change in the person: answers vary with who answers, the setting and the day.
             Please discuss these results with a qualified health or education professional.
           </Text>
         </View>

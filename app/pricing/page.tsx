@@ -33,7 +33,7 @@ export default function PricingPage() {
         <div>
           <h1 className="text-3xl md:text-4xl font-semibold tracking-tight mb-2">Pricing</h1>
           <p className="text-muted-foreground">
-            Screening is free. Premium adds follow-ups and progress over time.
+            Assessment is free. Premium adds follow-ups and progress over time.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function PricingPage() {
         </p>
 
         <Button asChild>
-          <Link href="/auth/sign-up">Start a free screening</Link>
+          <Link href="/auth/sign-up">Start a free assessment</Link>
         </Button>
       </main>
     </div>
