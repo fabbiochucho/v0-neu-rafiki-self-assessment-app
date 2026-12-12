@@ -126,7 +126,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
             <ul className="space-y-1 text-sm">
               <li className="flex justify-between"><span>Sign-ups, last 7 days</span><span>{signups.count ?? 0}</span></li>
               <li className="flex justify-between"><span>Failed payments, last 7 days</span><span><Link href="/staff/payments?status=failed" className="underline">{failed.count ?? 0}</Link></span></li>
-              <li className="flex justify-between"><span>Screenings started, last 24 hours</span><span>{screenings.count ?? 0}</span></li>
+              <li className="flex justify-between"><span>Assessments started, last 24 hours</span><span>{screenings.count ?? 0}</span></li>
               <li className="flex justify-between"><span>Accounts waiting to be purged</span><span>{toPurge.count ?? 0}</span></li>
             </ul>
           </CardContent>

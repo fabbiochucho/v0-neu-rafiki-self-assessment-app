@@ -111,7 +111,7 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
 
   const handleStartAssessment = async () => {
     if (!startOn) {
-      setError("Starting a screening is switched off at the moment. Please try again later.")
+      setError("Starting an assessment is switched off at the moment. Please try again later.")
       return
     }
     if (!selectedProfile || !respondentType || selectedDomains.length === 0) {
@@ -182,7 +182,7 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Set up the screening</CardTitle>
+        <CardTitle>Set up the assessment</CardTitle>
         <CardDescription>
           A few choices so we show the right questions. You can pause at any point and pick up where you left off.
         </CardDescription>
@@ -379,7 +379,7 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
 
         {!startOn && (
           <p role="status" className="text-sm text-muted-foreground">
-            Starting a screening is switched off at the moment. Please try again later.
+            Starting an assessment is switched off at the moment. Please try again later.
           </p>
         )}
         <div className="pt-4">
@@ -401,7 +401,7 @@ export function AssessmentStartForm({ userProfiles, domains, questionCounts }: A
                 Starting…
               </>
             ) : (
-              "Begin screening"
+              "Begin assessment"
             )}
           </Button>
         </div>

@@ -15,7 +15,7 @@ const DOMAINS = [
 ]
 
 const PROMISES = [
-  { title: "Several people, one account", text: "Manage screenings for family members or students from one account." },
+  { title: "Several people, one account", text: "Manage assessments for family members or students from one account." },
   { title: "Made for African contexts", text: "Questions and recommendations tailored to African cultural contexts and school systems." },
   { title: "Privacy first", text: "Data is anonymised where possible and stored securely. Your answers stay yours." },
   { title: "Connected to support", text: "Continue into ANDA to turn what you learn into a plan with goals and a support team." },
@@ -83,7 +83,7 @@ export default function HomePage() {
         <section aria-labelledby="areas-heading" className="py-20">
           <div className="container mx-auto px-4">
             <h2 id="areas-heading" className="text-4xl lg:text-5xl font-semibold text-balance max-w-2xl">
-              Areas a screening can explore
+              Areas an assessment can explore
             </h2>
             <p className="mt-4 text-lg text-muted-foreground max-w-2xl text-pretty">
               Age-appropriate questions for ages 2 to adult, answered by the person or by a parent, caregiver, teacher or
@@ -108,7 +108,7 @@ export default function HomePage() {
           <div aria-hidden="true" className="afro-texture absolute inset-0" style={{ ["--texture" as string]: "rgb(243 239 230 / 0.08)" }} />
           <div className="container relative mx-auto px-4 py-20">
             <h2 id="why-heading" className="text-4xl lg:text-5xl font-semibold text-balance max-w-3xl">
-              Structured screening, with care built in
+              Structured assessment, with care built in
             </h2>
             <ul className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
               {PROMISES.map((p, i) => (

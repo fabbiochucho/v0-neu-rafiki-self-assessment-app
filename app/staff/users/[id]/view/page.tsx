@@ -90,7 +90,7 @@ export default async function ViewAsPage({
             </CardHeader>
             <CardContent className="text-sm">
               {!(screenings ?? []).some((s) => s.profile_id === p.id) ? (
-                <p className="text-muted-foreground">No screenings yet.</p>
+                <p className="text-muted-foreground">No assessments yet.</p>
               ) : (
                 <ul className="list-disc pl-6">
                   {(screenings ?? []).filter((s) => s.profile_id === p.id).map((s) => (

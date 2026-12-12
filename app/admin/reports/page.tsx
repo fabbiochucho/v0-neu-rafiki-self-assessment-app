@@ -95,7 +95,7 @@ export default async function OrgReportsPage() {
       <div>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Group reports</h1>
         <p className="text-muted-foreground">
-          Totals from members who chose to share a summary of a screening. You can&apos;t see who shared, or any one
+          Totals from members who chose to share a summary of an assessment. You can&apos;t see who shared, or any one
           person&apos;s result. These are screening indications, not diagnoses: use them to plan support, never to
           work out who someone is.
         </p>
@@ -174,7 +174,7 @@ export default async function OrgReportsPage() {
               <p className="text-sm text-muted-foreground">
                 An area appears only when at least {MIN_PEOPLE} people have shared it. Every number is rounded to the
                 nearest {ROUND_TO}, so the columns may not add up. Each person counts once per area, by their latest
-                shared screening. An area&apos;s numbers change only when the number of people sharing has moved by
+                shared assessment. An area&apos;s numbers change only when the number of people sharing has moved by
                 at least {MIN_CHANGE}, so two reports can&apos;t be compared to pick someone out.
               </p>
             </CardContent>

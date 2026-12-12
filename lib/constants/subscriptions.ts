@@ -8,7 +8,7 @@ export const SUBSCRIPTION_TIERS = {
     price: 0,
     period: null as string | null,
     // Keep these lists true to what the code gates (lib/entitlements.ts): they are shown before payment.
-    features: ["Full screening across all six areas", "Results with next steps, and a PDF report", "Up to 5 profiles"],
+    features: ["Full assessment across all six areas", "Results with next steps, and a PDF report", "Up to 5 profiles"],
   },
   premium: {
     name: "Premium",

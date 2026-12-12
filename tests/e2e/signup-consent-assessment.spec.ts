@@ -38,7 +38,7 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
   // Consent step defaults to "Myself" for an adult profile -- no child
   // checkbox should be required, so the Start button should already be
   // enabled once the fields above are filled in.
-  await page.getByRole("button", { name: /Begin screening/ }).click()
+  await page.getByRole("button", { name: /Begin assessment/ }).click()
   await expect(page).toHaveURL(/\/assessment\/.+\/questions/)
 
   // Answer every question by always picking the first available option,
@@ -61,5 +61,5 @@ test("sign up with consent, complete an assessment, and see results", async ({ p
   }
 
   await expect(page.getByRole("heading", { name: "Assessment results" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "Screening results" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Your scores" })).toBeVisible()
 })

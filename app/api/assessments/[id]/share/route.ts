@@ -32,7 +32,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const assessment = await getOwnedAssessment(supabase, id, user.id)
-  if (!assessment || assessment.status !== "completed") return NextResponse.json({ error: "Screening not found." }, { status: 404 })
+  if (!assessment || assessment.status !== "completed") return NextResponse.json({ error: "Assessment not found." }, { status: 404 })
 
   // RLS lets a person read only their own membership rows.
   const { data: membership } = await supabase
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!org || !(await reportsOn(org))) return NextResponse.json({ error: "Sharing isn't available for that organisation." }, { status: 403 })
 
   const { data: results } = await supabase.from("assessment_results").select("domain_name, risk_level").eq("assessment_id", id)
-  if (!results?.length) return NextResponse.json({ error: "This screening has no results to share." }, { status: 409 })
+  if (!results?.length) return NextResponse.json({ error: "This assessment has no results to share." }, { status: 409 })
 
   const profile = assessment.user_profiles as { age?: number | null; date_of_birth?: string | null } | null
   const age = profileAge(profile)

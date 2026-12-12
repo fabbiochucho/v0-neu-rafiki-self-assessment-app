@@ -102,7 +102,7 @@ export async function GET() {
 
   const body = {
     exported_at: new Date().toISOString(),
-    note: "A copy of the data NeuRafiki holds for your account. Screening results are not a diagnosis.",
+    note: "A copy of the data NeuRafiki holds for your account. Assessment results are not a diagnosis.",
     email: user.email,
     account,
     profiles,

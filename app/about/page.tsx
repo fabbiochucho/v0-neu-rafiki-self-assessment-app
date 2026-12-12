@@ -76,7 +76,7 @@ export default function AboutPage() {
             <dt className="font-display text-xl font-semibold">Built for families</dt>
             <dd className="max-w-[65ch] leading-relaxed text-muted-foreground">
               Manage assessments for multiple family members or students, and track changes over time with follow-up
-              screenings.
+              assessments.
             </dd>
           </div>
         </dl>

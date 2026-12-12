@@ -149,7 +149,7 @@ export default async function AccountPage() {
           <CardContent className="space-y-4">
             <EntitlementList
               items={[
-                ["Screening assessments", ent.assessment],
+                ["Assessments", ent.assessment],
                 [
                   ent.ai_companion
                     ? `AI companion (${AI_DAILY_LIMIT[plan]} messages a day)`
@@ -212,8 +212,8 @@ export default async function AccountPage() {
             <CardHeader>
               <CardTitle>Organisation invitations</CardTitle>
               <CardDescription>
-                You become a member only if you accept. An organisation can&apos;t see your screenings or results;
-                sharing a summary is a separate choice you make for each screening.
+                You become a member only if you accept. An organisation can&apos;t see your assessments or results;
+                sharing a summary is a separate choice you make for each assessment.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -304,7 +304,7 @@ export default async function AccountPage() {
                 <div key={`${s.assessmentId}|${s.orgId}`} className="space-y-1">
                   <p className="text-sm text-muted-foreground">
                     <Link href={`/assessment/${s.assessmentId}/results`} className="underline">
-                      Screening
+                      Assessment
                     </Link>{" "}
                     shared on {new Date(s.sharedAt).toLocaleDateString("en-GB")}
                   </p>
@@ -346,7 +346,7 @@ export default async function AccountPage() {
               <CardDescription>
                 Ask NeuRafiki questions in Telegram, which works on slow connections. Answers come only from approved
                 sources, from an AI, not a person. Your questions pass through Telegram to reach us, so don&apos;t include
-                names or other details that identify anyone. Screenings and results are never sent to Telegram.
+                names or other details that identify anyone. Assessments and results are never sent to Telegram.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -359,7 +359,7 @@ export default async function AccountPage() {
           <CardHeader>
             <CardTitle>Download your data</CardTitle>
             <CardDescription>
-              A copy of everything we hold for your account in one file (JSON): profiles, screening answers and
+              A copy of everything we hold for your account in one file (JSON): profiles, assessment answers and
               results, follow-ups, check-ins, consents and payments. The file contains health information, so keep it
               somewhere safe.
             </CardDescription>
@@ -377,7 +377,7 @@ export default async function AccountPage() {
           <CardHeader>
             <CardTitle>Delete your account</CardTitle>
             <CardDescription>
-              Permanently deletes your account and everything in it: profiles, screening answers and results,
+              Permanently deletes your account and everything in it: profiles, assessment answers and results,
               follow-ups, check-ins, consents and any link to ANDA. This can&apos;t be undone. Your ANDA account,
               if you have one, isn&apos;t affected.
             </CardDescription>

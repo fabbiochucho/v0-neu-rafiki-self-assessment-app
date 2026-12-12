@@ -38,7 +38,7 @@ const faqs = [
   {
     question: "Can I track changes over time?",
     answer:
-      "Yes, on the Premium plan. You can schedule follow-up screenings (weekly, monthly, quarterly or twice a year) for a profile, get a reminder email when one is due, and see how results change over time. See the Pricing page.",
+      "Yes, on the Premium plan. You can schedule follow-up assessments (weekly, monthly, quarterly or twice a year) for a profile, get a reminder email when one is due, and see how results change over time. See the Pricing page.",
   },
   {
     question: "What is the optional \"Alliance\" connection I see on some pages?",

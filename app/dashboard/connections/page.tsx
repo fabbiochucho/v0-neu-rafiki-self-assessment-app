@@ -124,7 +124,7 @@ export default async function ConnectionsPage() {
                 If you use the ÌMÒYE app on your ANDA account, this page can show a short summary from it: how many
                 daily reports, attendance and learning targets for each learner. When it is switched on, NeuRafiki
                 asks ANDA for it each time you open this page. NeuRafiki does not keep it, and it is not used in
-                screenings or by the AI companion.
+                assessments or by the AI companion.
               </p>
             </div>
             <form action={setImoyeSummary}>

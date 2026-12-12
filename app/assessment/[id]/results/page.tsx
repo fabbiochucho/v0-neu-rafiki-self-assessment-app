@@ -274,7 +274,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
                 </a>
                 <p className="text-sm text-muted-foreground">
                   ANDA, our sister service, helps you build a support plan. Continuing doesn&apos;t require an ANDA
-                  subscription, and nothing from this screening is shared until you choose to share it.
+                  subscription, and nothing from this assessment is shared until you choose to share it.
                 </p>
               </CardContent>
             )}
@@ -284,7 +284,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
         {/* Results by Domain */}
         <div className="space-y-6">
           <div>
-            <h2 className="text-2xl font-bold">Screening results</h2>
+            <h2 className="text-2xl font-bold">Your scores</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Scored by NeuRafiki from the answers given. These scores are the record. Explanations from the companion,
               your own observations and any professional&apos;s opinion are separate and never change them.
@@ -328,7 +328,7 @@ export default async function AssessmentResultsPage({ params }: AssessmentResult
           <div className="mt-8">
             <h2 className="text-xl font-semibold mb-1">AI explanation</h2>
             <p className="text-sm text-muted-foreground mb-3">
-              Separate from your screening results. Ask what the results mean, about strengths, areas to explore, or
+              Separate from your scores. Ask what the results mean, about strengths, areas to explore, or
               questions to bring to a professional or educator.
             </p>
             <Companion mode="after" assessmentId={id} askOn={await isEnabled("ai.ask", { userId: data.user.id })} />

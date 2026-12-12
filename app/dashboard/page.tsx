@@ -92,7 +92,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="container mx-auto px-4 py-8">
         {paused && (
           <div role="status" className="mb-6 p-4 bg-primary/10 border border-primary/30 rounded-lg text-sm">
-            Your answers are saved. Choose &quot;Continue&quot; next to the screening below whenever you&apos;re ready.
+            Your answers are saved. Choose &quot;Continue&quot; next to the assessment below whenever you&apos;re ready.
           </div>
         )}
 
@@ -116,7 +116,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <CardDescription className="mb-4">Start a comprehensive neurodivergent screening</CardDescription>
+              <CardDescription className="mb-4">Start a comprehensive neurodivergent assessment</CardDescription>
               <Link href="/assessment/start">
                 <Button className="w-full">Begin assessment</Button>
               </Link>
